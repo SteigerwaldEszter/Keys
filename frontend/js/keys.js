@@ -117,7 +117,7 @@ function initKeys(user) {
       masterUserSelect,
       masterUsers
         .filter((item) => !userIds.includes(item.id))
-        .map((item) => [item.id, `${item.name} (${(item.roles || []).join(", ")})`]),
+        .map((item) => [item.id, `${item.name} (${(item.roles || []).map(roleLabel).join(", ")})`]),
       "Nincs több felhasználó"
     );
     fillSelect(

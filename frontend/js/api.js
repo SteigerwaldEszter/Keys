@@ -28,6 +28,17 @@ const STATUS_LABELS = {
   },
 };
 
+const ROLE_LABELS = {
+  Instructor: "Oktató",
+  Receptionist: "Portás",
+  Admin: "Adminisztrátor",
+  Director: "Igazgató",
+};
+
+function roleLabel(role) {
+  return ROLE_LABELS[role] || String(role ?? "");
+}
+
 function statusLabel(kind, value) {
   const entry = (STATUS_LABELS[kind] || {})[value];
   return entry ? entry[0] : String(value ?? "");

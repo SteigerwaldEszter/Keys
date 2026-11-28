@@ -16,7 +16,7 @@ function initUsers(user) {
     row.className = "checkbox-row";
     row.innerHTML = `
       <input id="role-check-${role}" type="checkbox" value="${role}" />
-      <label for="role-check-${role}">${role}</label>
+      <label for="role-check-${role}">${escapeHtml(roleLabel(role))}</label>
     `;
     roleChecks.appendChild(row);
   });
@@ -62,7 +62,7 @@ function initUsers(user) {
       tr.innerHTML = `
         <td>${item.id}</td>
         <td>${escapeHtml(item.name)}</td>
-        <td>${(item.roles || []).map((r) => `<span class="badge">${escapeHtml(r)}</span>`).join(" ")}</td>
+        <td>${(item.roles || []).map((r) => `<span class="badge">${escapeHtml(roleLabel(r))}</span>`).join(" ")}</td>
       `;
 
       const actions = document.createElement("td");

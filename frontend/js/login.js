@@ -20,7 +20,7 @@ function showRoleStep(roles, email, password) {
     button.type = "button";
     button.className = "full";
     button.style.marginBottom = "8px";
-    button.textContent = role;
+    button.textContent = roleLabel(role);
     button.addEventListener("click", async () => {
       alertBox.classList.remove("visible");
       roleOptions.querySelectorAll("button").forEach((b) => (b.disabled = true));
