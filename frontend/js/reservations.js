@@ -105,7 +105,7 @@ function initReservations(user) {
         <td>${item.user_id ?? ""}</td>
         <td>${formatDateTime(item.start_time)}</td>
         <td>${formatDateTime(item.end_time)}</td>
-        <td><span class="badge">${item.status ?? ""}</span></td>
+        <td>${statusBadge("reservation", item.status)}</td>
       `;
 
       if (canDelete) {

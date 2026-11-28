@@ -157,8 +157,6 @@ function initKeys(user) {
 
   const todayBox = document.getElementById("key-today-box");
   const todayRows = document.getElementById("key-today-rows");
-  const RESERVATION_LABELS = { pending: "Függőben", active: "Aktív", approved: "Jóváhagyva", completed: "Lezárult" };
-  const KEY_LABELS = { available: "Elérhető", handed_out: "Kiadva" };
 
   if (isReceptionist) {
     todayBox.classList.remove("hidden");
@@ -182,9 +180,8 @@ function initKeys(user) {
 
   function keyCell(key, late) {
     if (!key) return `<span class="muted">Nincs kulcs</span>`;
-    const label = late ? "Késik" : KEY_LABELS[key.status] || key.status;
-    const variant = late ? "badge-warn" : key.status === "available" ? "" : "badge-muted";
-    return `${escapeHtml(key.name)} <span class="badge ${variant}">${escapeHtml(label)}</span>`;
+    const badge = late ? `<span class="badge badge-warn">Késik</span>` : statusBadge("key", key.status);
+    return `${escapeHtml(key.name)} ${badge}`;
   }
 
   async function loadToday(keys) {
@@ -222,7 +219,7 @@ function initKeys(user) {
         <td>${escapeHtml(when)}</td>
         <td>${escapeHtml(item.room_id)}</td>
         <td>Felhasználó #${escapeHtml(item.user_id)}</td>
-        <td><span class="badge badge-muted">${escapeHtml(RESERVATION_LABELS[item.status] || item.status)}</span></td>
+        <td>${statusBadge("reservation", item.status)}</td>
         <td>${keyCell(out || free || roomKeys[0], late)}</td>
       `;
 
@@ -274,7 +271,7 @@ function initKeys(user) {
         <td>${key.id}</td>
         <td>${key.room_id ?? ""}</td>
         <td>${key.name ?? ""}</td>
-        <td><span class="badge">${key.status ?? ""}</span></td>
+        <td>${statusBadge("key", key.status)}</td>
         <td>${key.is_master ? "igen" : "nem"}</td>
       `;
 

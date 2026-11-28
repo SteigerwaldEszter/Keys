@@ -125,8 +125,8 @@
                 <input id="key-name" required />
                 <label for="key-status">Állapot</label>
                 <select id="key-status">
-                  <option value="available">available</option>
-                  <option value="issued">issued</option>
+                  <option value="available">Elérhető</option>
+                  <option value="handed_out">Kiadva</option>
                 </select>
                 <div class="checkbox-row">
                   <input id="key-master" type="checkbox" />
@@ -260,11 +260,11 @@
                 <input id="reservation-status-id" type="number" min="1" required />
                 <label for="reservation-status">Új állapot</label>
                 <select id="reservation-status">
-                  <option value="active">active</option>
-                  <option value="pending">pending</option>
-                  <option value="cancelled">cancelled</option>
-                  <option value="no-show">no-show</option>
-                  <option value="completed">completed</option>
+                  <option value="active">Aktív</option>
+                  <option value="pending">Függőben</option>
+                  <option value="cancelled">Lemondva</option>
+                  <option value="no-show">Nem jelent meg</option>
+                  <option value="completed">Lezárult</option>
                 </select>
                 <button type="submit">Állapot mentése</button>
               </form>

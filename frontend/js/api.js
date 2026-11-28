@@ -12,6 +12,33 @@ function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+const STATUS_LABELS = {
+  key: {
+    available: ["Elérhető", ""],
+    handed_out: ["Kiadva", "badge-muted"],
+    taken: ["Kiadva", "badge-muted"],
+  },
+  reservation: {
+    pending: ["Függőben", "badge-muted"],
+    active: ["Aktív", ""],
+    approved: ["Jóváhagyva", ""],
+    completed: ["Lezárult", "badge-muted"],
+    cancelled: ["Lemondva", "badge-warn"],
+    "no-show": ["Nem jelent meg", "badge-warn"],
+  },
+};
+
+function statusLabel(kind, value) {
+  const entry = (STATUS_LABELS[kind] || {})[value];
+  return entry ? entry[0] : String(value ?? "");
+}
+
+function statusBadge(kind, value) {
+  const entry = (STATUS_LABELS[kind] || {})[value];
+  const variant = entry ? entry[1] : "badge-muted";
+  return `<span class="badge ${variant}">${escapeHtml(statusLabel(kind, value))}</span>`;
+}
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")

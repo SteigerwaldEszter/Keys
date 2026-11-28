@@ -57,7 +57,7 @@ function initMaintenance(user) {
         <td>#${escapeHtml(item.id)}</td>
         <td>${ownerHtml(item)}</td>
         <td>${escapeHtml(timeRange(item.start_time, item.end_time))}</td>
-        <td><span class="badge">${escapeHtml(item.status)}</span></td>
+        <td>${statusBadge("reservation", item.status)}</td>
         ${action}
       </tr>`;
   }
