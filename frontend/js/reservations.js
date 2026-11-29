@@ -2,7 +2,25 @@ function formatDateTime(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("hu-HU");
+  return date.toLocaleString("hu-HU", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+const SLOT_MINUTES = 45;
+
+function durationLabel(slots) {
+  const minutes = slots * SLOT_MINUTES;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const parts = [];
+  if (hours) parts.push(`${hours} óra`);
+  if (rest) parts.push(`${rest} perc`);
+  return `${parts.join(" ")} (${slots} blokk)`;
 }
 
 function toApiDateTime(value) {
@@ -26,6 +44,33 @@ function initReservations(user) {
   } else {
     formBox.parentElement.parentElement.classList.remove("grid-2");
   }
+  if (!canDelete) {
+    document.getElementById("reservation-actions-head").remove();
+  }
+
+  const slotsSelect = document.getElementById("reservation-slots");
+  const startInput = document.getElementById("reservation-start");
+  const endHint = document.getElementById("reservation-end");
+
+  for (let slots = 1; slots <= 6; slots += 1) {
+    const option = document.createElement("option");
+    option.value = slots;
+    option.textContent = durationLabel(slots);
+    slotsSelect.appendChild(option);
+  }
+
+  function updateEndHint() {
+    const start = new Date(startInput.value);
+    if (!startInput.value || Number.isNaN(start.getTime())) {
+      endHint.textContent = "";
+      return;
+    }
+    const end = new Date(start.getTime() + Number(slotsSelect.value) * SLOT_MINUTES * 60000);
+    endHint.textContent = `Vége: ${formatDateTime(end)}`;
+  }
+
+  startInput.addEventListener("input", updateEndHint);
+  slotsSelect.addEventListener("change", updateEndHint);
 
   function showAlert(message, ok = false) {
     alertEl.textContent = message;
@@ -123,7 +168,7 @@ function initReservations(user) {
     tbody.innerHTML = "";
 
     if (!reservations.length) {
-      tbody.innerHTML = `<tr><td colspan="6">Nincs megjeleníthető foglalás.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${canDelete ? 7 : 6}">Nincs megjeleníthető foglalás.</td></tr>`;
       return;
     }
 
@@ -160,8 +205,6 @@ function initReservations(user) {
         });
         actions.appendChild(button);
         tr.appendChild(actions);
-      } else {
-        tr.insertAdjacentHTML("beforeend", "<td></td>");
       }
 
       tbody.appendChild(tr);
@@ -185,8 +228,8 @@ function initReservations(user) {
       showAlert("A foglalás létrejött.", true);
       form.reset();
       renderRoomOptions();
-      document.getElementById("reservation-slots").value = 1;
       document.getElementById("reservation-weeks").value = 1;
+      updateEndHint();
       await loadReservations();
     } catch (error) {
       showAlert(error.message);

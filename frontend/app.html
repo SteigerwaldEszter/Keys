@@ -230,7 +230,7 @@
                   <th>Kezdés</th>
                   <th>Vége</th>
                   <th>Állapot</th>
-                  <th>Műveletek</th>
+                  <th id="reservation-actions-head">Műveletek</th>
                 </tr>
               </thead>
               <tbody id="reservation-rows"></tbody>
@@ -246,8 +246,9 @@
                 <select id="reservation-room-id" required></select>
                 <label for="reservation-start">Kezdés</label>
                 <input id="reservation-start" type="datetime-local" required />
-                <label for="reservation-slots">Blokkok száma (1–6)</label>
-                <input id="reservation-slots" type="number" min="1" max="6" value="1" />
+                <label for="reservation-slots">Időtartam</label>
+                <select id="reservation-slots"></select>
+                <p id="reservation-end" class="muted"></p>
                 <label for="reservation-weeks">Ismétlődés hetekben (1–15)</label>
                 <input id="reservation-weeks" type="number" min="1" max="15" value="1" />
                 <button type="submit">Foglalás létrehozása</button>
