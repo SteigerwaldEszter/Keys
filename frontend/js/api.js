@@ -86,6 +86,29 @@ async function api(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
+  const isWrite = (options.method || "GET").toUpperCase() !== "GET";
+  if (isWrite) apiWrites.start();
+  try {
+    return await sendRequest(path, options, headers);
+  } finally {
+    if (isWrite) apiWrites.finish();
+  }
+}
+
+const apiWrites = {
+  pending: 0,
+  started: 0,
+  start() {
+    this.pending += 1;
+    this.started += 1;
+  },
+  finish() {
+    this.pending -= 1;
+    if (this.pending === 0) document.dispatchEvent(new Event("api-writes-done"));
+  },
+};
+
+async function sendRequest(path, options, headers) {
   const response = await fetch(path, { ...options, headers });
   const text = await response.text();
   let data = null;
