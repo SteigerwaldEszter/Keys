@@ -342,6 +342,7 @@ function initKeys(user) {
         showAlert("A kulcs létrejött.", true);
       }
       form.reset();
+      document.getElementById("key-id").value = "";
       document.getElementById("key-submit").textContent = "Kulcs létrehozása";
       await loadKeys();
     } catch (error) {
@@ -351,6 +352,7 @@ function initKeys(user) {
 
   document.getElementById("key-reset").addEventListener("click", () => {
     form.reset();
+    document.getElementById("key-id").value = "";
     document.getElementById("key-submit").textContent = "Kulcs létrehozása";
   });
 
