@@ -164,22 +164,41 @@ function initReservations(user) {
 
   async function loadReservations() {
     const data = await api("/api/reservation/list");
-    const reservations = data.reservations || [];
+    const now = Date.now();
+    const time = (value) => new Date(value).getTime();
+    const all = data.reservations || [];
+    const upcoming = all
+      .filter((item) => !(time(item.end_time) < now))
+      .sort((a, b) => time(a.start_time) - time(b.start_time));
+    const past = all
+      .filter((item) => time(item.end_time) < now)
+      .sort((a, b) => time(b.start_time) - time(a.start_time));
+    const reservations = [...upcoming, ...past];
+    const columns = canDelete ? 7 : 6;
     tbody.innerHTML = "";
 
     if (!reservations.length) {
-      tbody.innerHTML = `<tr><td colspan="${canDelete ? 7 : 6}">Nincs megjeleníthető foglalás.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${columns}">Nincs megjeleníthető foglalás.</td></tr>`;
       return;
     }
 
-    reservations.forEach((item) => {
+    reservations.forEach((item, index) => {
+      if (index === upcoming.length) {
+        tbody.insertAdjacentHTML(
+          "beforeend",
+          `<tr class="table-section"><td colspan="${columns}">Korábbi foglalások</td></tr>`
+        );
+      }
       const tr = document.createElement("tr");
+      if (index >= upcoming.length) {
+        tr.className = "row-past";
+      }
       tr.innerHTML = `
         <td>${item.id}</td>
         <td>${item.room_id ?? ""}</td>
         <td>${item.user_id ?? ""}</td>
-        <td>${formatDateTime(item.start_time)}</td>
-        <td>${formatDateTime(item.end_time)}</td>
+        <td class="nowrap">${formatDateTime(item.start_time)}</td>
+        <td class="nowrap">${formatDateTime(item.end_time)}</td>
         <td>${canStatus ? "" : statusBadge("reservation", item.status)}</td>
       `;
       if (canStatus) {

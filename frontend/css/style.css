@@ -258,6 +258,17 @@ td.actions > * + * {
   margin-left: 6px;
 }
 
+tr.table-section > td {
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+tr.row-past > td {
+  color: var(--muted);
+}
+
 .btn-danger {
   background: var(--danger);
 }
@@ -306,6 +317,11 @@ textarea {
   background: #e8efe8;
   color: var(--ok);
   font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+td.nowrap {
+  white-space: nowrap;
 }
 
 .muted {
