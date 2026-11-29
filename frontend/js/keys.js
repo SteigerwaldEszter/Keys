@@ -29,6 +29,41 @@ function initKeys(user) {
     handoverBox.classList.remove("hidden");
   }
 
+  const keyRoomSelect = document.getElementById("key-room-id");
+
+  function setKeyRoom(roomId) {
+    if (roomId && ![...keyRoomSelect.options].some((option) => option.value === roomId)) {
+      const option = document.createElement("option");
+      option.value = roomId;
+      option.textContent = `${roomId} (nem található)`;
+      keyRoomSelect.appendChild(option);
+    }
+    keyRoomSelect.value = roomId ?? "";
+  }
+
+  async function loadKeyRooms() {
+    const data = await api("/api/classroom/all");
+    const rooms = (data.classrooms || []).sort((a, b) => String(a.id).localeCompare(String(b.id), "hu"));
+    keyRoomSelect.innerHTML = "";
+    if (!rooms.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "Nincs terem";
+      keyRoomSelect.appendChild(option);
+      return;
+    }
+    rooms.forEach((room) => {
+      const option = document.createElement("option");
+      option.value = room.id;
+      option.textContent = `${room.id} (${room.capacity} fő${room.is_active ? "" : ", inaktív"})`;
+      keyRoomSelect.appendChild(option);
+    });
+  }
+
+  if (isAdmin) {
+    loadKeyRooms().catch((error) => showAlert(error.message));
+  }
+
   function showAlert(message, ok = false) {
     alertEl.textContent = message;
     alertEl.classList.add("visible");
@@ -284,7 +319,7 @@ function initKeys(user) {
         `;
         actions.querySelector("[data-edit]").addEventListener("click", () => {
           document.getElementById("key-id").value = key.id;
-          document.getElementById("key-room-id").value = key.room_id ?? "";
+          setKeyRoom(key.room_id);
           document.getElementById("key-name").value = key.name ?? "";
           document.getElementById("key-status").value = key.status || "available";
           document.getElementById("key-master").checked = Boolean(key.is_master);
