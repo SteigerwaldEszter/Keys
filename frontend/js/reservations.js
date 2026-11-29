@@ -10,6 +10,8 @@ function toApiDateTime(value) {
   return value.length === 16 ? `${value}:00` : value;
 }
 
+const RESERVATION_STATUS_OPTIONS = ["pending", "active", "completed", "cancelled", "no-show"];
+
 function initReservations(user) {
   const canCreate = hasRole(user, "Instructor");
   const canStatus = hasAnyRole(user, ["Receptionist", "Admin"]);
@@ -17,15 +19,12 @@ function initReservations(user) {
   const alertEl = document.getElementById("reservation-alert");
   const tbody = document.getElementById("reservation-rows");
   const formBox = document.getElementById("reservation-form-box");
-  const statusBox = document.getElementById("reservation-status-box");
   const form = document.getElementById("reservation-form");
-  const statusForm = document.getElementById("reservation-status-form");
 
   if (canCreate) {
     formBox.classList.remove("hidden");
-  }
-  if (canStatus) {
-    statusBox.classList.remove("hidden");
+  } else {
+    formBox.parentElement.parentElement.classList.remove("grid-2");
   }
 
   function showAlert(message, ok = false) {
@@ -87,6 +86,37 @@ function initReservations(user) {
 
   toolFilter.addEventListener("change", renderRoomOptions);
 
+  function statusSelect(item) {
+    const select = document.createElement("select");
+    select.className = "inline-select";
+    select.setAttribute("aria-label", `A(z) #${item.id} foglalás állapota`);
+    const values = RESERVATION_STATUS_OPTIONS.includes(item.status)
+      ? RESERVATION_STATUS_OPTIONS
+      : [item.status, ...RESERVATION_STATUS_OPTIONS];
+    values.forEach((value) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = statusLabel("reservation", value);
+      select.appendChild(option);
+    });
+    select.value = item.status;
+
+    select.addEventListener("change", async () => {
+      try {
+        await api(`/api/reservation/status/${item.id}`, {
+          method: "PUT",
+          body: JSON.stringify({ status: select.value }),
+        });
+        showAlert(`A(z) #${item.id} foglalás állapota: ${statusLabel("reservation", select.value)}.`, true);
+        await loadReservations();
+      } catch (error) {
+        select.value = item.status;
+        showAlert(error.message);
+      }
+    });
+    return select;
+  }
+
   async function loadReservations() {
     const data = await api("/api/reservation/list");
     const reservations = data.reservations || [];
@@ -105,8 +135,11 @@ function initReservations(user) {
         <td>${item.user_id ?? ""}</td>
         <td>${formatDateTime(item.start_time)}</td>
         <td>${formatDateTime(item.end_time)}</td>
-        <td>${statusBadge("reservation", item.status)}</td>
+        <td>${canStatus ? "" : statusBadge("reservation", item.status)}</td>
       `;
+      if (canStatus) {
+        tr.lastElementChild.appendChild(statusSelect(item));
+      }
 
       if (canDelete) {
         const actions = document.createElement("td");
@@ -154,26 +187,6 @@ function initReservations(user) {
       renderRoomOptions();
       document.getElementById("reservation-slots").value = 1;
       document.getElementById("reservation-weeks").value = 1;
-      await loadReservations();
-    } catch (error) {
-      showAlert(error.message);
-    }
-  });
-
-  statusForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const id = document.getElementById("reservation-status-id").value.trim();
-    const payload = {
-      status: document.getElementById("reservation-status").value,
-    };
-
-    try {
-      await api(`/api/reservation/status/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-      showAlert("A foglalás állapota frissítve lett.", true);
-      statusForm.reset();
       await loadReservations();
     } catch (error) {
       showAlert(error.message);
