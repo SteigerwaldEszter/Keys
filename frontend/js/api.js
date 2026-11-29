@@ -39,6 +39,22 @@ function roleLabel(role) {
   return ROLE_LABELS[role] || String(role ?? "");
 }
 
+async function loadUserNames(user) {
+  if (!hasRole(user, "Admin")) return new Map();
+  try {
+    const data = await api("/api/user/list");
+    return new Map((data.users || []).map((item) => [item.id, item.name]));
+  } catch {
+    return new Map();
+  }
+}
+
+function userNameCell(names, id) {
+  if (id === null || id === undefined) return "";
+  const name = names.get(id);
+  return name ? escapeHtml(name) : escapeHtml(id);
+}
+
 function statusLabel(kind, value) {
   const entry = (STATUS_LABELS[kind] || {})[value];
   return entry ? entry[0] : String(value ?? "");

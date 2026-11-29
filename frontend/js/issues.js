@@ -70,7 +70,8 @@ function initIssues(user) {
   }
 
   async function loadIssues() {
-    const issues = (await api("/api/issues")) || [];
+    const [issueData, names] = await Promise.all([api("/api/issues"), loadUserNames(user)]);
+    const issues = issueData || [];
     issues.sort((a, b) => b.id - a.id);
     tbody.innerHTML = "";
 
@@ -88,7 +89,7 @@ function initIssues(user) {
           <strong>${escapeHtml(issue.title)}</strong>
           <div class="muted">${escapeHtml(issue.description)}</div>
         </td>
-        <td>${issue.user_id ?? ""}</td>
+        <td>${userNameCell(names, issue.user_id)}</td>
         <td>${formatDateTime(issue.created_at)}</td>
       `;
       const statusCell = document.createElement("td");

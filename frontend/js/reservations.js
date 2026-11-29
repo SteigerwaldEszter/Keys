@@ -163,7 +163,7 @@ function initReservations(user) {
   }
 
   async function loadReservations() {
-    const data = await api("/api/reservation/list");
+    const [data, names] = await Promise.all([api("/api/reservation/list"), loadUserNames(user)]);
     const now = Date.now();
     const time = (value) => new Date(value).getTime();
     const all = data.reservations || [];
@@ -196,7 +196,7 @@ function initReservations(user) {
       tr.innerHTML = `
         <td>${item.id}</td>
         <td>${item.room_id ?? ""}</td>
-        <td>${item.user_id ?? ""}</td>
+        <td>${userNameCell(names, item.user_id)}</td>
         <td class="nowrap">${formatDateTime(item.start_time)}</td>
         <td class="nowrap">${formatDateTime(item.end_time)}</td>
         <td>${canStatus ? "" : statusBadge("reservation", item.status)}</td>
