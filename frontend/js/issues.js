@@ -18,6 +18,7 @@ function initIssues(user) {
   } else {
     formBox.parentElement.classList.remove("grid-2");
   }
+  setupTableFilter("issue-rows", Object.values(ISSUE_STATUSES));
 
   function showAlert(message, ok = false) {
     alertEl.textContent = message;
@@ -82,6 +83,7 @@ function initIssues(user) {
 
     issues.forEach((issue) => {
       const tr = document.createElement("tr");
+      tr.dataset.status = ISSUE_STATUSES[issue.status] || issue.status;
       tr.innerHTML = `
         <td>${issue.id}</td>
         <td>${escapeHtml(issue.room_id)}</td>

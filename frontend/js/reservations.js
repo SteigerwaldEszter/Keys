@@ -47,6 +47,10 @@ function initReservations(user) {
   if (!canDelete) {
     document.getElementById("reservation-actions-head").remove();
   }
+  setupTableFilter(
+    "reservation-rows",
+    RESERVATION_STATUS_OPTIONS.map((status) => statusLabel("reservation", status))
+  );
 
   const slotsSelect = document.getElementById("reservation-slots");
   const startInput = document.getElementById("reservation-start");
@@ -193,6 +197,7 @@ function initReservations(user) {
       if (index >= upcoming.length) {
         tr.className = "row-past";
       }
+      tr.dataset.status = statusLabel("reservation", item.status);
       tr.innerHTML = `
         <td>${item.id}</td>
         <td>${item.room_id ?? ""}</td>

@@ -28,6 +28,7 @@ function initKeys(user) {
   if (isReceptionist) {
     handoverBox.classList.remove("hidden");
   }
+  setupTableFilter("key-rows", ["available", "handed_out"].map((status) => statusLabel("key", status)));
 
   const keyRoomSelect = document.getElementById("key-room-id");
 
@@ -302,6 +303,7 @@ function initKeys(user) {
 
     keys.forEach((key) => {
       const tr = document.createElement("tr");
+      tr.dataset.status = statusLabel("key", key.status);
       tr.innerHTML = `
         <td>${key.id}</td>
         <td>${key.room_id ?? ""}</td>

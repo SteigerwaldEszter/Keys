@@ -10,6 +10,7 @@ function initUsers(user) {
   const roleForm = document.getElementById("user-role-form");
   const roleChecks = document.getElementById("user-role-checks");
   let editedUserId = null;
+  setupTableFilter("user-rows");
 
   ALL_ROLES.forEach((role) => {
     const row = document.createElement("div");

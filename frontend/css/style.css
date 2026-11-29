@@ -329,6 +329,25 @@ td.nowrap {
   font-size: 0.85rem;
 }
 
+.table-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.table-filter input {
+  flex: 1 1 200px;
+  width: auto;
+  margin: 0;
+}
+
+.table-filter select {
+  flex: 0 1 200px;
+  width: auto;
+  margin: 0;
+}
+
 select.inline-select {
   width: auto;
   margin: 0;
