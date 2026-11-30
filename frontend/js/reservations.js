@@ -2,6 +2,15 @@ function formatDateTime(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const day = new Date(date);
+  day.setHours(0, 0, 0, 0);
+  const diff = Math.round((day - today) / 86400000);
+  const relative = { "-1": "Tegnap", 0: "Ma", 1: "Holnap" }[diff];
+  if (relative) {
+    return `${relative} ${date.toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" })}`;
+  }
   return date.toLocaleString("hu-HU", {
     year: "numeric",
     month: "2-digit",
