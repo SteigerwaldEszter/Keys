@@ -73,8 +73,31 @@ function initReservations(user) {
     endHint.textContent = `Vége: ${formatDateTime(end)}`;
   }
 
+  function toLocalInputValue(date) {
+    const pad = (value) => String(value).padStart(2, "0");
+    return (
+      `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+      `T${pad(date.getHours())}:${pad(date.getMinutes())}`
+    );
+  }
+
+  function refreshStartMin() {
+    startInput.min = toLocalInputValue(new Date());
+  }
+
+  function setDefaultStart() {
+    const next = new Date();
+    next.setMinutes(0, 0, 0);
+    next.setHours(next.getHours() + 1);
+    refreshStartMin();
+    startInput.value = toLocalInputValue(next);
+    updateEndHint();
+  }
+
+  startInput.addEventListener("focus", refreshStartMin);
   startInput.addEventListener("input", updateEndHint);
   slotsSelect.addEventListener("change", updateEndHint);
+  setDefaultStart();
 
   function showAlert(message, ok = false) {
     alertEl.textContent = message;
@@ -253,7 +276,7 @@ function initReservations(user) {
       form.reset();
       renderRoomOptions();
       document.getElementById("reservation-weeks").value = 1;
-      updateEndHint();
+      setDefaultStart();
       await loadReservations();
     } catch (error) {
       showAlert(error.message);
