@@ -95,6 +95,13 @@ async function api(path, options = {}) {
   }
 }
 
+function serverDownError(status) {
+  const error = new Error("Nem érhető el a szerver. Ellenőrizd a kapcsolatot, és próbáld újra később.");
+  error.status = status;
+  error.serverDown = true;
+  return error;
+}
+
 const NOTICE_KEY = "kulcskezelo_notice";
 let sessionEnding = false;
 
@@ -134,7 +141,15 @@ const apiWrites = {
 };
 
 async function sendRequest(path, options, headers) {
-  const response = await fetch(path, { ...options, headers });
+  let response;
+  try {
+    response = await fetch(path, { ...options, headers });
+  } catch {
+    throw serverDownError(0);
+  }
+  if ([502, 503, 504].includes(response.status)) {
+    throw serverDownError(response.status);
+  }
   if (response.status === 401 && headers.Authorization && !path.startsWith("/api/auth/login")) {
     return endExpiredSession();
   }

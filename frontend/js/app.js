@@ -43,7 +43,15 @@ getMe()
     activateTab(document.querySelector(".tab:not(.hidden)"));
     document.querySelectorAll(".tab:not(.hidden)").forEach((tab) => TAB_INITS[tab.dataset.tab](user));
   })
-  .catch(() => {
-    clearToken();
-    window.location.href = "login.html";
+  .catch((error) => {
+    nameEl.textContent = "";
+    const alert = document.getElementById("app-alert");
+    alert.textContent = `${error.message} `;
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn-small btn-secondary";
+    retry.textContent = "Újrapróbálás";
+    retry.addEventListener("click", () => window.location.reload());
+    alert.appendChild(retry);
+    alert.classList.add("visible");
   });
