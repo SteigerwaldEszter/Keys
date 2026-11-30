@@ -36,6 +36,18 @@ document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => activateTab(tab));
 });
 
+const SUCCESS_ALERT_MS = 5000;
+
+document.querySelectorAll(".alert").forEach((alert) => {
+  let timer = null;
+  new MutationObserver(() => {
+    clearTimeout(timer);
+    if (alert.classList.contains("visible") && alert.classList.contains("ok")) {
+      timer = setTimeout(() => alert.classList.remove("visible"), SUCCESS_ALERT_MS);
+    }
+  }).observe(alert, { attributes: true, attributeFilter: ["class"], childList: true, characterData: true, subtree: true });
+});
+
 const LOADING_TABLES = [
   "classroom-rows",
   "key-today-rows",
