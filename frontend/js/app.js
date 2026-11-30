@@ -9,8 +9,23 @@ document.getElementById("logout-button").addEventListener("click", () => {
   logout();
 });
 
+function tabSlug(tab) {
+  return tab.textContent
+    .trim()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+}
+
+function tabFromHash() {
+  const slug = decodeURIComponent(location.hash.slice(1));
+  return [...document.querySelectorAll(".tab:not(.hidden)")].find((tab) => tabSlug(tab) === slug);
+}
+
 function activateTab(tab) {
   const target = tab?.dataset.tab;
+  if (tab) history.replaceState(null, "", `#${tabSlug(tab)}`);
   document.querySelectorAll(".tab").forEach((item) => item.classList.toggle("active", item === tab));
   document.querySelectorAll(".panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `panel-${target}`);
@@ -75,7 +90,10 @@ getMe()
       const allowed = hasAnyRole(user, tab.dataset.roles.split(","));
       tab.classList.toggle("hidden", !allowed);
     });
-    activateTab(document.querySelector(".tab:not(.hidden)"));
+    activateTab(tabFromHash() || document.querySelector(".tab:not(.hidden)"));
+    window.addEventListener("hashchange", () => {
+      activateTab(tabFromHash() || document.querySelector(".tab.active"));
+    });
     document.querySelectorAll(".tab:not(.hidden)").forEach((tab) => TAB_INITS[tab.dataset.tab](user));
     showTablesLoading();
   })
