@@ -122,6 +122,7 @@ getMe()
     if (hasRole(user, "Receptionist")) setInterval(autoRefresh, AUTO_REFRESH_MS);
   })
   .catch((error) => {
+    console.error("Alkalmazás inicializálási hiba:", error);
     nameEl.textContent = "";
     const alert = document.getElementById("app-alert");
     alert.textContent = `${error.message} `;
