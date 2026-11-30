@@ -24,6 +24,8 @@ function initKeys(user) {
 
   if (isAdmin) {
     formBox.classList.remove("hidden");
+  } else {
+    document.getElementById("key-actions-head").remove();
   }
   if (isReceptionist) {
     handoverBox.classList.remove("hidden");
@@ -297,7 +299,7 @@ function initKeys(user) {
     tbody.innerHTML = "";
 
     if (!keys.length) {
-      tbody.innerHTML = `<tr><td colspan="5">Nincs megjeleníthető kulcs.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 5}">Nincs megjeleníthető kulcs.</td></tr>`;
       return;
     }
 
@@ -346,8 +348,6 @@ function initKeys(user) {
           actions.appendChild(masterButton);
         }
         tr.appendChild(actions);
-      } else {
-        tr.insertAdjacentHTML("beforeend", "<td></td>");
       }
 
       tbody.appendChild(tr);
