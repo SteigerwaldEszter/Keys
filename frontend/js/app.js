@@ -43,7 +43,15 @@ getMe()
     activateTab(document.querySelector(".tab:not(.hidden)"));
     document.querySelectorAll(".tab:not(.hidden)").forEach((tab) => TAB_INITS[tab.dataset.tab](user));
   })
-  .catch(() => {
-    clearToken();
-    window.location.href = "login.html";
-  });
+.catch((error) => {
+    console.error("Alkalmazás inicializálási hiba:", error);
+    console.error("Hibás sor:", error?.stack);
+
+    if (nameEl) {
+        nameEl.textContent = "Betöltési hiba";
+        }
+
+    if (rolesEl) {
+        rolesEl.textContent = error?.message || String(error);
+        }
+});

@@ -1,61 +1,148 @@
 const REPORTS_BASE = "/api/reports";
-const EXCLUDED_UTILIZATION_STATUSES = ["cancelled", "no-show"];
 
 function initReports(user) {
-  if (!hasRole(user, "Director")) return;
+    if (!hasRole(user, "Director")) return;
 
-  const alertEl = document.getElementById("report-alert");
+    const alertEl = document.getElementById("report-alert");
+    const trafficPeriod = document.getElementById("traffic-period");
+    const trafficDate = document.getElementById("traffic-date");
+    const trafficSummary = document.getElementById("traffic-summary");
+    const trafficRows = document.getElementById("traffic-rows");
+    const utilizationFrom = document.getElementById("utilization-from");
+    const utilizationTo = document.getElementById("utilization-to");
+    const utilizationRows = document.getElementById("utilization-rows");
+    const auditRows = document.getElementById("audit-rows");
 
-  function showAlert(message, ok = false) {
-    alertEl.textContent = message;
-    alertEl.classList.add("visible");
-    alertEl.classList.toggle("ok", ok);
-  }
-
-  async function loadUsage() {
-    const data = await api(`${REPORTS_BASE}/reports/usage`);
-    document.getElementById("stat-total").textContent = data.total_keys ?? "–";
-    document.getElementById("stat-issued").textContent = data.handed_out_keys ?? "–";
-    document.getElementById("stat-available").textContent = data.available_keys ?? "–";
-  }
-
-  async function loadMissingKeys() {
-    const rows = (await api(`${REPORTS_BASE}/reports/missing-keys`)) || [];
-    const tbody = document.getElementById("missing-key-rows");
-    tbody.innerHTML = "";
-
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="5">Nincs lejárt, vissza nem hozott kulcs.</td></tr>`;
-      return;
+    function showAlert(message, ok = false) {
+        alertEl.textContent = message;
+        alertEl.classList.add("visible");
+        alertEl.classList.toggle("ok", ok);
     }
 
-    rows.forEach((row) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
+    function hideAlert() {
+        alertEl.classList.remove("visible");
+    }
+
+    function toDateInput(date) {
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    async function loadUsage() {
+        const data = await api(`${REPORTS_BASE}/reports/usage`);
+        document.getElementById("stat-total").textContent = data.total_keys ?? "–";
+        document.getElementById("stat-issued").textContent = data.handed_out_keys ?? "–";
+        document.getElementById("stat-available").textContent = data.available_keys ?? "–";
+    }
+
+    async function loadTraffic() {
+        if (!trafficDate.value) {
+            throw new Error("Válassz dátumot a forgalmi kimutatáshoz.");
+        }
+        const params = new URLSearchParams({
+            period: trafficPeriod.value,
+            date: trafficDate.value,
+        });
+        const data = await api(`${REPORTS_BASE}/reports/traffic?${params}`);
+        const periodLabel = data.period === "week" ? "Heti" : "Napi";
+        trafficSummary.textContent =
+            `${periodLabel} forgalom (${data.start_date} – ${data.end_date}): ` +
+            `${data.issue_count} kiadás, ${data.return_count} visszavétel, ` +
+            `${data.movement_count} összes kulcsmozgás.`;
+
+        trafficRows.innerHTML = "";
+        (data.days || []).forEach((item) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+        <td>${escapeHtml(item.date)}</td>
+        <td>${item.issue_count}</td>
+        <td>${item.return_count}</td>
+        <td>${item.movement_count}</td>
+      `;
+            trafficRows.appendChild(tr);
+        });
+        if (!trafficRows.children.length) {
+            trafficRows.innerHTML = '<tr><td colspan="4">Nincs kulcsmozgás ebben az időszakban.</td></tr>';
+        }
+    }
+
+    async function loadUtilization() {
+        if (!utilizationFrom.value || !utilizationTo.value) {
+            throw new Error("Add meg a teremkihasználtság vizsgált időszakát.");
+        }
+        const params = new URLSearchParams({
+            date_from: utilizationFrom.value,
+            date_to: utilizationTo.value,
+        });
+        const data = await api(`${REPORTS_BASE}/reports/utilization?${params}`);
+        utilizationRows.innerHTML = "";
+
+        (data.rooms || []).forEach((room) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+        <td>${escapeHtml(room.room_id)}</td>
+        <td>${room.reservation_count}</td>
+        <td>${Number(room.booked_hours).toFixed(2)}</td>
+        <td>${Number(room.maintenance_hours).toFixed(2)}</td>
+        <td>${Number(room.available_hours).toFixed(2)}</td>
+        <td>${Number(room.utilization_percent).toFixed(2)}%</td>
+      `;
+            utilizationRows.appendChild(tr);
+        });
+        if (!utilizationRows.children.length) {
+            utilizationRows.innerHTML = '<tr><td colspan="6">Nincs aktív terem a megadott időszakhoz.</td></tr>';
+        }
+    }
+
+    async function loadMissingKeys() {
+        const rows = (await api(`${REPORTS_BASE}/reports/missing-keys`)) || [];
+        const tbody = document.getElementById("missing-key-rows");
+        tbody.innerHTML = "";
+
+        if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="5">Nincs lejárt, vissza nem hozott kulcs.</td></tr>';
+            return;
+        }
+
+        rows.forEach((row) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
         <td>${row.key_id}</td>
         <td>${escapeHtml(row.room_id)}</td>
         <td>${row.reservation_id ?? ""}</td>
         <td>${formatDateTime(row.end_time)}</td>
         <td>${row.handler_id ?? ""}</td>
       `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  async function loadAuditLogs() {
-    const rows = (await api(`${REPORTS_BASE}/audit-logs`)) || [];
-    rows.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-    const tbody = document.getElementById("audit-rows");
-    tbody.innerHTML = "";
-
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="6">Nincs naplóbejegyzés.</td></tr>`;
-      return;
+            tbody.appendChild(tr);
+        });
     }
 
-    rows.forEach((row) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
+    function auditFilterParams() {
+        const params = new URLSearchParams({ limit: "500" });
+        const userId = document.getElementById("audit-user-id").value.trim();
+        const action = document.getElementById("audit-action").value.trim();
+        const dateFrom = document.getElementById("audit-date-from").value;
+        const dateTo = document.getElementById("audit-date-to").value;
+        if (userId) params.set("user_id", userId);
+        if (action) params.set("action", action);
+        if (dateFrom) params.set("date_from", dateFrom);
+        if (dateTo) params.set("date_to", dateTo);
+        return params;
+    }
+
+    async function loadAuditLogs() {
+        const rows = (await api(`${REPORTS_BASE}/audit-logs?${auditFilterParams()}`)) || [];
+        auditRows.innerHTML = "";
+
+        if (!rows.length) {
+            auditRows.innerHTML = '<tr><td colspan="6">Nincs a szűrésnek megfelelő naplóbejegyzés.</td></tr>';
+            return;
+        }
+
+        rows.forEach((row) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
         <td>${formatDateTime(row.timestamp)}</td>
         <td>${row.user_id ?? ""}</td>
         <td><span class="badge">${escapeHtml(row.action)}</span></td>
@@ -63,88 +150,50 @@ function initReports(user) {
         <td class="mono">${escapeHtml(row.old_value)}</td>
         <td class="mono">${escapeHtml(row.new_value)}</td>
       `;
-      tbody.appendChild(tr);
-    });
-  }
-
-  const utilizationFrom = document.getElementById("utilization-from");
-  const utilizationTo = document.getElementById("utilization-to");
-  let utilizationRooms = [];
-  let utilizationReservations = [];
-
-  function toDateInput(date) {
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${date.getFullYear()}-${month}-${day}`;
-  }
-
-
-  function renderUtilization() {
-    const tbody = document.getElementById("utilization-rows");
-    tbody.innerHTML = "";
-
-    if (!utilizationFrom.value || !utilizationTo.value || utilizationFrom.value > utilizationTo.value) {
-      tbody.innerHTML = `<tr><td colspan="3">Adj meg érvényes időszakot.</td></tr>`;
-      return;
-    }
-    if (!utilizationRooms.length) {
-      tbody.innerHTML = `<tr><td colspan="3">Nincs megjeleníthető terem.</td></tr>`;
-      return;
+            auditRows.appendChild(tr);
+        });
     }
 
-    const start = new Date(`${utilizationFrom.value}T00:00:00`);
-    const end = new Date(`${utilizationTo.value}T00:00:00`);
-    end.setDate(end.getDate() + 1);
+    async function loadAll() {
+        hideAlert();
+        try {
+            await Promise.all([
+                loadUsage(),
+                loadTraffic(),
+                loadUtilization(),
+                loadMissingKeys(),
+                loadAuditLogs(),
+            ]);
+        } catch (error) {
+            showAlert(error.message);
+        }
+    }
 
-    const rows = utilizationRooms.map((room) => {
-      let count = 0;
-      let hours = 0;
-      utilizationReservations.forEach((item) => {
-        if (item.room_id !== room.id || EXCLUDED_UTILIZATION_STATUSES.includes(item.status)) return;
-        const from = Math.max(new Date(item.start_time).getTime(), start.getTime());
-        const to = Math.min(new Date(item.end_time).getTime(), end.getTime());
-        if (to <= from) return;
-        count += 1;
-        hours += (to - from) / 3600000;
-      });
-      return { id: room.id, count, hours };
+    const today = new Date();
+    trafficDate.value = toDateInput(today);
+    utilizationFrom.value = toDateInput(new Date(today.getFullYear(), today.getMonth(), 1));
+    utilizationTo.value = toDateInput(new Date(today.getFullYear(), today.getMonth() + 1, 0));
+
+    document.getElementById("traffic-apply").addEventListener("click", () => {
+        hideAlert();
+        loadTraffic().catch((error) => showAlert(error.message));
     });
-
-    rows.sort((a, b) => b.hours - a.hours);
-    rows.forEach((row) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${escapeHtml(row.id)}</td>
-        <td>${row.count}</td>
-        <td>${row.hours.toFixed(1)}</td>
-      `;
-      tbody.appendChild(tr);
+    document.getElementById("utilization-apply").addEventListener("click", () => {
+        hideAlert();
+        loadUtilization().catch((error) => showAlert(error.message));
     });
-  }
-
-  async function loadUtilization() {
-    const [roomData, reservationData] = await Promise.all([
-      api("/api/classroom/list"),
-      api("/api/reservation/list"),
-    ]);
-    utilizationRooms = roomData.classrooms || [];
-    utilizationReservations = reservationData.reservations || [];
-    renderUtilization();
-  }
-
-  const today = new Date();
-  utilizationFrom.value = toDateInput(new Date(today.getFullYear(), today.getMonth(), 1));
-  utilizationTo.value = toDateInput(new Date(today.getFullYear(), today.getMonth() + 1, 0));
-  utilizationFrom.addEventListener("change", renderUtilization);
-  utilizationTo.addEventListener("change", renderUtilization);
-
-  function loadAll() {
-    alertEl.classList.remove("visible");
-    return Promise.all([loadUsage(), loadMissingKeys(), loadAuditLogs(), loadUtilization()]).catch((error) =>
-      showAlert(error.message)
-    );
-  }
-
-  document.getElementById("report-refresh").addEventListener("click", loadAll);
-  loadAll();
+    document.getElementById("audit-apply").addEventListener("click", () => {
+        hideAlert();
+        loadAuditLogs().catch((error) => showAlert(error.message));
+    });
+    document.getElementById("audit-reset").addEventListener("click", () => {
+        document.getElementById("audit-user-id").value = "";
+        document.getElementById("audit-action").value = "";
+        document.getElementById("audit-date-from").value = "";
+        document.getElementById("audit-date-to").value = "";
+        hideAlert();
+        loadAuditLogs().catch((error) => showAlert(error.message));
+    });
+    document.getElementById("report-refresh").addEventListener("click", loadAll);
+    loadAll();
 }
