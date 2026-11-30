@@ -329,6 +329,23 @@ td.nowrap {
   font-size: 0.85rem;
 }
 
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+th.sortable:hover,
+th.sorted {
+  color: var(--ink);
+}
+
+th.sortable::after {
+  content: attr(data-arrow);
+  margin-left: 4px;
+  font-size: 0.75em;
+}
+
 .table-filter {
   display: flex;
   flex-wrap: wrap;

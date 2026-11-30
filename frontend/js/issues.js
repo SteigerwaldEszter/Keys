@@ -92,7 +92,7 @@ function initIssues(user) {
           <div class="muted">${escapeHtml(issue.description)}</div>
         </td>
         <td>${userNameCell(names, issue.user_id)}</td>
-        <td>${formatDateTime(issue.created_at)}</td>
+        <td data-sort="${escapeHtml(issue.created_at)}">${formatDateTime(issue.created_at)}</td>
       `;
       const statusCell = document.createElement("td");
       statusCell.appendChild(statusSelect(issue));

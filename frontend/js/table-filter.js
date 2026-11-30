@@ -41,7 +41,93 @@ function setupTableFilter(tbodyId, statuses = []) {
     return copy.textContent.toLocaleLowerCase("hu");
   }
 
+  const headers = [...table.querySelectorAll("thead th")];
+  let sortColumn = -1;
+  let sortDirection = 1;
+
+  function cellValue(tr, index) {
+    const cell = tr.cells[index];
+    if (!cell) return "";
+    if (cell.dataset.sort !== undefined) return cell.dataset.sort;
+    const select = cell.querySelector("select");
+    if (select && select.selectedOptions[0]) return select.selectedOptions[0].textContent;
+    return cell.textContent.trim();
+  }
+
+  function compare(a, b) {
+    const number = /^-?\d+(\.\d+)?$/;
+    if (number.test(a) && number.test(b)) return Number(a) - Number(b);
+    return a.localeCompare(b, "hu", { numeric: true, sensitivity: "base" });
+  }
+
+  function sortRows() {
+    const rows = [...tbody.rows];
+    rows.forEach((tr, index) => {
+      if (tr.dataset.order === undefined) tr.dataset.order = index;
+    });
+    const dataRows = rows.filter(isDataRow);
+    if (dataRows.length < 2) return;
+
+    let ordered;
+    if (sortColumn < 0) {
+      ordered = [...rows].sort((a, b) => a.dataset.order - b.dataset.order);
+    } else {
+      ordered = [
+        ...dataRows.sort(
+          (a, b) =>
+            sortDirection * compare(cellValue(a, sortColumn), cellValue(b, sortColumn)) ||
+            a.dataset.order - b.dataset.order
+        ),
+        ...rows.filter((tr) => !isDataRow(tr)),
+      ];
+    }
+    observer.disconnect();
+    ordered.forEach((tr) => tbody.appendChild(tr));
+    observer.observe(tbody, { childList: true });
+  }
+
+  function updateHeaders() {
+    headers.forEach((th, index) => {
+      th.classList.toggle("sorted", index === sortColumn);
+      th.dataset.arrow = index === sortColumn ? (sortDirection > 0 ? "▲" : "▼") : "";
+      if (th.classList.contains("sortable")) {
+        th.setAttribute(
+          "aria-sort",
+          index === sortColumn ? (sortDirection > 0 ? "ascending" : "descending") : "none"
+        );
+      }
+    });
+  }
+
+  headers.forEach((th, index) => {
+    if (th.textContent.trim() === "Műveletek") return;
+    th.classList.add("sortable");
+    th.tabIndex = 0;
+    th.title = "Rendezés";
+    const toggle = () => {
+      if (sortColumn !== index) {
+        sortColumn = index;
+        sortDirection = 1;
+      } else if (sortDirection > 0) {
+        sortDirection = -1;
+      } else {
+        sortColumn = -1;
+      }
+      updateHeaders();
+      apply();
+    };
+    th.addEventListener("click", toggle);
+    th.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggle();
+      }
+    });
+  });
+  updateHeaders();
+
   function apply() {
+    sortRows();
     const term = search.value.trim().toLocaleLowerCase("hu");
     const status = select ? select.value : "";
     const rows = [...tbody.rows];
@@ -66,7 +152,7 @@ function setupTableFilter(tbodyId, statuses = []) {
           }
           next = next.nextElementSibling;
         }
-        section.hidden = !any;
+        section.hidden = !any || sortColumn >= 0;
       });
 
     empty.classList.toggle("hidden", !(term || status) || visible > 0 || !dataRows.length);
@@ -74,5 +160,6 @@ function setupTableFilter(tbodyId, statuses = []) {
 
   search.addEventListener("input", apply);
   if (select) select.addEventListener("change", apply);
-  new MutationObserver(apply).observe(tbody, { childList: true });
+  const observer = new MutationObserver(apply);
+  observer.observe(tbody, { childList: true });
 }
