@@ -37,7 +37,7 @@ function toApiDateTime(value) {
   return value.length === 16 ? `${value}:00` : value;
 }
 
-const RESERVATION_STATUS_OPTIONS = ["pending", "active", "completed", "cancelled", "no-show"];
+const RESERVATION_STATUS_OPTIONS = ["active", "completed", "cancelled", "no-show"];
 
 function initReservations(user) {
   const canCreate = hasRole(user, "Instructor");
