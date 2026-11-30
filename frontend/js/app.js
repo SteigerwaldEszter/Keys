@@ -21,6 +21,41 @@ document.querySelectorAll(".tab").forEach((tab) => {
   tab.addEventListener("click", () => activateTab(tab));
 });
 
+const LOADING_TABLES = [
+  "classroom-rows",
+  "key-today-rows",
+  "key-rows",
+  "reservation-rows",
+  "maintenance-rows",
+  "tool-rows",
+  "issue-rows",
+  "user-rows",
+  "utilization-rows",
+  "missing-key-rows",
+  "audit-rows",
+];
+
+function showTablesLoading() {
+  LOADING_TABLES.forEach((id) => {
+    const tbody = document.getElementById(id);
+    const tab = document.querySelector(`.tab[data-tab="${tbody.closest(".panel").id.replace("panel-", "")}"]`);
+    if (!tab || tab.classList.contains("hidden") || tbody.closest(".hidden")) return;
+    const columns = tbody.closest("table").querySelectorAll("thead th").length || 1;
+    tbody.innerHTML = `<tr class="loading-row"><td colspan="${columns}" class="muted">Betöltés…</td></tr>`;
+  });
+
+  const markFailed = () => {
+    setTimeout(() => {
+      if (apiRequests.pending > 0) return;
+      document.removeEventListener("api-idle", markFailed);
+      document.querySelectorAll("tr.loading-row td").forEach((cell) => {
+        cell.textContent = "Nem sikerült betölteni.";
+      });
+    }, 100);
+  };
+  document.addEventListener("api-idle", markFailed);
+}
+
 const TAB_INITS = {
   classrooms: initClassrooms,
   keys: initKeys,
@@ -42,6 +77,7 @@ getMe()
     });
     activateTab(document.querySelector(".tab:not(.hidden)"));
     document.querySelectorAll(".tab:not(.hidden)").forEach((tab) => TAB_INITS[tab.dataset.tab](user));
+    showTablesLoading();
   })
   .catch((error) => {
     nameEl.textContent = "";

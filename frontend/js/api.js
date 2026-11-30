@@ -88,12 +88,17 @@ async function api(path, options = {}) {
 
   const isWrite = (options.method || "GET").toUpperCase() !== "GET";
   if (isWrite) apiWrites.start();
+  apiRequests.pending += 1;
   try {
     return await sendRequest(path, options, headers);
   } finally {
     if (isWrite) apiWrites.finish();
+    apiRequests.pending -= 1;
+    if (apiRequests.pending === 0) document.dispatchEvent(new Event("api-idle"));
   }
 }
+
+const apiRequests = { pending: 0 };
 
 function serverDownError(status) {
   const error = new Error("Nem érhető el a szerver. Ellenőrizd a kapcsolatot, és próbáld újra később.");
