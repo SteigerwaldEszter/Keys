@@ -83,6 +83,17 @@ function showTablesLoading() {
   document.addEventListener("api-idle", markFailed);
 }
 
+const AUTO_REFRESH_MS = 60000;
+
+function autoRefresh() {
+  if (document.hidden || apiWrites.pending > 0) return;
+  const focused = document.activeElement;
+  if (focused && focused.matches("input, select, textarea") && !focused.closest(".table-filter")) return;
+  const signature = document.getElementById("signature-qr-wrap");
+  if (signature && !signature.classList.contains("hidden")) return;
+  document.dispatchEvent(new Event("data-refresh"));
+}
+
 const TAB_INITS = {
   classrooms: initClassrooms,
   keys: initKeys,
@@ -108,6 +119,7 @@ getMe()
     });
     document.querySelectorAll(".tab:not(.hidden)").forEach((tab) => TAB_INITS[tab.dataset.tab](user));
     showTablesLoading();
+    if (hasRole(user, "Receptionist")) setInterval(autoRefresh, AUTO_REFRESH_MS);
   })
   .catch((error) => {
     nameEl.textContent = "";

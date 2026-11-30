@@ -125,5 +125,8 @@ function initIssues(user) {
   if (canCreate) {
     loadRooms().catch((error) => showAlert(error.message));
   }
+  document.addEventListener("data-refresh", () => {
+    loadIssues().catch((error) => showAlert(error.message));
+  });
   loadIssues().catch((error) => showAlert(error.message));
 }

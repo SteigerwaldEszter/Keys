@@ -292,6 +292,10 @@ function initReservations(user) {
     }
   });
 
+  document.addEventListener("data-refresh", () => {
+    loadReservations().catch((error) => showAlert(error.message));
+  });
+
    document.addEventListener("reservations-changed", () => {
     loadReservations().catch((error) => showAlert(error.message));
   });

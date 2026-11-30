@@ -573,5 +573,8 @@ function initKeys(user) {
   loadOverdue();
   setInterval(loadOverdue, 60000);
 
+  document.addEventListener("data-refresh", () => {
+    loadKeys().catch((error) => showAlert(error.message));
+  });
   loadKeys().catch((error) => showAlert(error.message));
 }
