@@ -8,7 +8,6 @@ from app.models.key import Key
 from app.models.key_log import KeyLog
 from app.models.reservation import Reservation
 
-
 EXCLUDED_UTILIZATION_STATUSES = {"cancelled", "no-show"}
 MAINTENANCE_STATUS = "maintenance"
 TRAFFIC_ACTIONS = ("ISSUE", "RETURN")
