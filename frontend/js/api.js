@@ -95,6 +95,31 @@ async function api(path, options = {}) {
   }
 }
 
+const NOTICE_KEY = "kulcskezelo_notice";
+let sessionEnding = false;
+
+function endExpiredSession() {
+  if (!sessionEnding) {
+    sessionEnding = true;
+    clearToken();
+    try {
+      sessionStorage.setItem(NOTICE_KEY, "A munkameneted lejárt, jelentkezz be újra.");
+    } catch {}
+    window.location.href = "login.html";
+  }
+  return new Promise(() => {});
+}
+
+function takeNotice() {
+  try {
+    const notice = sessionStorage.getItem(NOTICE_KEY);
+    sessionStorage.removeItem(NOTICE_KEY);
+    return notice;
+  } catch {
+    return null;
+  }
+}
+
 const apiWrites = {
   pending: 0,
   started: 0,
@@ -110,6 +135,9 @@ const apiWrites = {
 
 async function sendRequest(path, options, headers) {
   const response = await fetch(path, { ...options, headers });
+  if (response.status === 401 && headers.Authorization && !path.startsWith("/api/auth/login")) {
+    return endExpiredSession();
+  }
   const text = await response.text();
   let data = null;
 

@@ -9,6 +9,9 @@ function showError(message) {
   alertBox.classList.add("visible");
 }
 
+const notice = takeNotice();
+if (notice) showError(notice);
+
 const roleStep = document.getElementById("role-step");
 const roleOptions = document.getElementById("role-options");
 
