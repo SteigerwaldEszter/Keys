@@ -87,7 +87,7 @@ class ReservationService:
 
                 conflicting_reservation = Reservation.query.filter(
                     Reservation.room_id == room_id,
-                    Reservation.status.in_(["pending", "active"]),
+                    Reservation.status.in_(["active", "maintenance"]),
                     Reservation.start_time < current_end,
                     Reservation.end_time > current_start,
                 ).first()
@@ -106,7 +106,7 @@ class ReservationService:
                     room_id=room_id,
                     start_time=current_start,
                     end_time=current_end,
-                    status="pending",
+                    status="active",
                 )
 
                 reservations_to_create.append(new_reservation)
@@ -155,7 +155,6 @@ class ReservationService:
                 "cancelled",
                 "no-show",
                 "active",
-                "pending",
                 "completed",
             ]
 
