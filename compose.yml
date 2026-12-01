@@ -1,6 +1,8 @@
+
 services:
   db:
     image: mysql:8.0
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: kulcskezelo
@@ -8,27 +10,39 @@ services:
       MYSQL_PASSWORD: password
     ports:
       - "3306:3306"
-    volumes:                      
+    volumes:
       - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
 
   backend:
     build:
       context: .
       dockerfile: Dockerfile
+    restart: unless-stopped
     ports:
       - "5000:5000"
     volumes:
       - ./backend/KulcskezeloApp:/app
+      - jwt_keys:/app/.ssh
     environment:
-      - FLASK_APP=run.py
-      - FLASK_DEBUG=1
-      - DATABASE_URL=mysql+pymysql://user:password@db/kulcskezelo
-      - TZ=Europe/Budapest
+      FLASK_APP: run.py
+      FLASK_DEBUG: "0"
+      DATABASE_URL: mysql+pymysql://user:password@db:3306/kulcskezelo
+      TZ: Europe/Budapest
+      INITIAL_ADMIN_EMAIL: admin@teszt.hu
+      INITIAL_ADMIN_PASSWORD: Password123
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   frontend:
     image: nginx:alpine
+    restart: unless-stopped
     ports:
       - "8080:80"
     volumes:
@@ -37,5 +51,6 @@ services:
     depends_on:
       - backend
 
-volumes:                          
+volumes:
   db_data:
+  jwt_keys:
