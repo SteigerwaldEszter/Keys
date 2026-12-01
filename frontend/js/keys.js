@@ -24,9 +24,47 @@ function initKeys(user) {
 
   if (isAdmin) {
     formBox.classList.remove("hidden");
+  } else {
+    document.getElementById("key-actions-head").remove();
   }
   if (isReceptionist) {
     handoverBox.classList.remove("hidden");
+  }
+  setupTableFilter("key-rows", ["available", "handed_out"].map((status) => statusLabel("key", status)));
+
+  const keyRoomSelect = document.getElementById("key-room-id");
+
+  function setKeyRoom(roomId) {
+    if (roomId && ![...keyRoomSelect.options].some((option) => option.value === roomId)) {
+      const option = document.createElement("option");
+      option.value = roomId;
+      option.textContent = `${roomId} (nem található)`;
+      keyRoomSelect.appendChild(option);
+    }
+    keyRoomSelect.value = roomId ?? "";
+  }
+
+  async function loadKeyRooms() {
+    const data = await api("/api/classroom/all");
+    const rooms = (data.classrooms || []).sort((a, b) => String(a.id).localeCompare(String(b.id), "hu"));
+    keyRoomSelect.innerHTML = "";
+    if (!rooms.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "Nincs terem";
+      keyRoomSelect.appendChild(option);
+      return;
+    }
+    rooms.forEach((room) => {
+      const option = document.createElement("option");
+      option.value = room.id;
+      option.textContent = `${room.id} (${room.capacity} fő${room.is_active ? "" : ", inaktív"})`;
+      keyRoomSelect.appendChild(option);
+    });
+  }
+
+  if (isAdmin) {
+    loadKeyRooms().catch((error) => showAlert(error.message));
   }
 
   function showAlert(message, ok = false) {
@@ -117,7 +155,7 @@ function initKeys(user) {
       masterUserSelect,
       masterUsers
         .filter((item) => !userIds.includes(item.id))
-        .map((item) => [item.id, `${item.name} (${(item.roles || []).join(", ")})`]),
+        .map((item) => [item.id, `${item.name} (${(item.roles || []).map(roleLabel).join(", ")})`]),
       "Nincs több felhasználó"
     );
     fillSelect(
@@ -155,22 +193,124 @@ function initKeys(user) {
     masterBox.classList.add("hidden");
   });
 
+  const todayBox = document.getElementById("key-today-box");
+  const todayRows = document.getElementById("key-today-rows");
+
+  if (isReceptionist) {
+    todayBox.classList.remove("hidden");
+  }
+
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function timeOf(value) {
+    return new Date(value).toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function fillHandover(action, key, reservation) {
+    document.getElementById("handover-key-id").value = key.id;
+    document.getElementById("handover-action").value = action;
+    document.getElementById("handover-reservation-id").value = reservation.id;
+    document.getElementById("handover-receiver-id").value = reservation.user_id;
+    resetSignatureUi();
+  }
+
+  function keyCell(key, late) {
+    if (!key) return `<span class="muted">Nincs kulcs</span>`;
+    const badge = late ? `<span class="badge badge-warn">Késik</span>` : statusBadge("key", key.status);
+    return `${escapeHtml(key.name)} ${badge}`;
+  }
+
+  async function loadToday(keys) {
+    const data = await api("/api/reservation/list");
+    const now = new Date();
+    const items = (data.reservations || [])
+      .filter((item) => !["cancelled", "no-show"].includes(item.status))
+      .filter((item) => sameDay(new Date(item.start_time), now) || item.status === "completed")
+      .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+
+    document.getElementById("key-today-date").textContent = now.toLocaleDateString("hu-HU", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "long",
+    });
+    todayRows.innerHTML = "";
+
+    if (!items.length) {
+      todayRows.innerHTML = `<tr><td colspan="6">Ma nincs foglalás.</td></tr>`;
+      return;
+    }
+
+    items.forEach((item) => {
+      const roomKeys = keys.filter((key) => key.room_id === item.room_id && !key.is_master);
+      const out = roomKeys.find((key) => key.status === "handed_out");
+      const free = roomKeys.find((key) => key.status === "available");
+      const late = Boolean(out) && new Date(item.end_time) < now;
+      const when = sameDay(new Date(item.start_time), now)
+        ? `${timeOf(item.start_time)}–${timeOf(item.end_time)}`
+        : `${formatDateTime(item.start_time)}–${timeOf(item.end_time)}`;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(when)}</td>
+        <td>${escapeHtml(item.room_id)}</td>
+        <td>Felhasználó #${escapeHtml(item.user_id)}</td>
+        <td>${statusBadge("reservation", item.status)}</td>
+        <td>${keyCell(out || free || roomKeys[0], late)}</td>
+      `;
+
+      const actions = document.createElement("td");
+      actions.className = "actions";
+      if (out) {
+        const button = document.createElement("button");
+        button.className = "btn-small";
+        button.type = "button";
+        button.textContent = "Visszavétel";
+        button.addEventListener("click", () => {
+          fillHandover("return", out, item);
+          handoverForm.requestSubmit();
+        });
+        actions.appendChild(button);
+      } else if (free && item.status !== "completed") {
+        const button = document.createElement("button");
+        button.className = "btn-small";
+        button.type = "button";
+        button.textContent = "Kiadás";
+        button.addEventListener("click", () => {
+          fillHandover("handover", free, item);
+          handoverBox.scrollIntoView?.({ behavior: "smooth", block: "start" });
+          document.getElementById("signature-request").focus();
+          showAlert(`Kiadás előkészítve: ${free.name}, ${item.room_id} terem. Kérj aláírást QR kóddal, add meg a PIN-kódodat, majd indítsd a műveletet.`, true);
+        });
+        actions.appendChild(button);
+      }
+      tr.appendChild(actions);
+      todayRows.appendChild(tr);
+    });
+  }
+
   async function loadKeys() {
     const keys = (await keysRequest("")) || [];
+    if (isReceptionist) {
+      loadToday(keys).catch((error) => showAlert(error.message));
+    }
     tbody.innerHTML = "";
 
     if (!keys.length) {
-      tbody.innerHTML = `<tr><td colspan="5">Nincs megjeleníthető kulcs.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 5}">Nincs megjeleníthető kulcs.</td></tr>`;
       return;
     }
 
     keys.forEach((key) => {
       const tr = document.createElement("tr");
+      tr.dataset.status = statusLabel("key", key.status);
       tr.innerHTML = `
         <td>${key.id}</td>
         <td>${key.room_id ?? ""}</td>
         <td>${key.name ?? ""}</td>
-        <td><span class="badge">${key.status ?? ""}</span></td>
+        <td>${statusBadge("key", key.status)}</td>
         <td>${key.is_master ? "igen" : "nem"}</td>
       `;
 
@@ -183,7 +323,7 @@ function initKeys(user) {
         `;
         actions.querySelector("[data-edit]").addEventListener("click", () => {
           document.getElementById("key-id").value = key.id;
-          document.getElementById("key-room-id").value = key.room_id ?? "";
+          setKeyRoom(key.room_id);
           document.getElementById("key-name").value = key.name ?? "";
           document.getElementById("key-status").value = key.status || "available";
           document.getElementById("key-master").checked = Boolean(key.is_master);
@@ -208,8 +348,6 @@ function initKeys(user) {
           actions.appendChild(masterButton);
         }
         tr.appendChild(actions);
-      } else {
-        tr.insertAdjacentHTML("beforeend", "<td></td>");
       }
 
       tbody.appendChild(tr);
@@ -241,6 +379,7 @@ function initKeys(user) {
         showAlert("A kulcs létrejött.", true);
       }
       form.reset();
+      document.getElementById("key-id").value = "";
       document.getElementById("key-submit").textContent = "Kulcs létrehozása";
       await loadKeys();
     } catch (error) {
@@ -250,6 +389,7 @@ function initKeys(user) {
 
   document.getElementById("key-reset").addEventListener("click", () => {
     form.reset();
+    document.getElementById("key-id").value = "";
     document.getElementById("key-submit").textContent = "Kulcs létrehozása";
   });
 
@@ -433,5 +573,8 @@ function initKeys(user) {
   loadOverdue();
   setInterval(loadOverdue, 60000);
 
+  document.addEventListener("data-refresh", () => {
+    loadKeys().catch((error) => showAlert(error.message));
+  });
   loadKeys().catch((error) => showAlert(error.message));
 }

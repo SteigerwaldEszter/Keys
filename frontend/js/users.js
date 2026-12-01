@@ -10,13 +10,14 @@ function initUsers(user) {
   const roleForm = document.getElementById("user-role-form");
   const roleChecks = document.getElementById("user-role-checks");
   let editedUserId = null;
+  setupTableFilter("user-rows");
 
   ALL_ROLES.forEach((role) => {
     const row = document.createElement("div");
     row.className = "checkbox-row";
     row.innerHTML = `
       <input id="role-check-${role}" type="checkbox" value="${role}" />
-      <label for="role-check-${role}">${role}</label>
+      <label for="role-check-${role}">${escapeHtml(roleLabel(role))}</label>
     `;
     roleChecks.appendChild(row);
   });
@@ -62,7 +63,7 @@ function initUsers(user) {
       tr.innerHTML = `
         <td>${item.id}</td>
         <td>${escapeHtml(item.name)}</td>
-        <td>${(item.roles || []).map((r) => `<span class="badge">${escapeHtml(r)}</span>`).join(" ")}</td>
+        <td>${(item.roles || []).map((r) => `<span class="badge">${escapeHtml(roleLabel(r))}</span>`).join(" ")}</td>
       `;
 
       const actions = document.createElement("td");

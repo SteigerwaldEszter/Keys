@@ -18,6 +18,7 @@
       </div>
     </header>
     <main class="shell">
+        <div id="app-alert" class="alert" role="alert"></div>
         <nav class="tabs">
             <button class="tab hidden" type="button" data-tab="classrooms" data-roles="Instructor,Admin">Termek</button>
             <button class="tab hidden" type="button" data-tab="keys" data-roles="Receptionist,Admin">Kulcsok</button>
@@ -77,6 +78,27 @@
             </div>
             <div id="key-alert" class="alert" role="alert"></div>
             <div id="key-overdue" class="alert warn" role="status"></div>
+            <div id="key-today-box" class="box section hidden">
+                <div class="today-header">
+                    <h3>Mai foglalások</h3>
+                    <span id="key-today-date" class="muted"></span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Időpont</th>
+                                <th>Terem</th>
+                                <th>Foglaló</th>
+                                <th>Foglalás</th>
+                                <th>Kulcs</th>
+                                <th>Művelet</th>
+                            </tr>
+                        </thead>
+                        <tbody id="key-today-rows"></tbody>
+                    </table>
+                </div>
+            </div>
             <div class="grid-2">
                 <div class="box table-wrap">
                     <table>
@@ -87,7 +109,7 @@
                                 <th>Név</th>
                                 <th>Állapot</th>
                                 <th>Mesterkulcs</th>
-                                <th>Műveletek</th>
+                                <th id="key-actions-head">Műveletek</th>
                             </tr>
                         </thead>
                         <tbody id="key-rows"></tbody>
@@ -98,14 +120,14 @@
                         <h3>Kulcs felvitele / módosítása</h3>
                         <form id="key-form">
                             <input type="hidden" id="key-id" />
-                            <label for="key-room-id">Terem azonosító</label>
-                            <input id="key-room-id" required />
+                            <label for="key-room-id">Terem</label>
+                            <select id="key-room-id" required></select>
                             <label for="key-name">Kulcs neve</label>
                             <input id="key-name" required />
                             <label for="key-status">Állapot</label>
                             <select id="key-status">
-                                <option value="available">available</option>
-                                <option value="issued">issued</option>
+                                <option value="available">Elérhető</option>
+                                <option value="handed_out">Kiadva</option>
                             </select>
                             <div class="checkbox-row">
                                 <input id="key-master" type="checkbox" />
@@ -205,7 +227,7 @@
                                 <th>Kezdés</th>
                                 <th>Vége</th>
                                 <th>Állapot</th>
-                                <th>Műveletek</th>
+                                <th id="reservation-actions-head">Műveletek</th>
                             </tr>
                         </thead>
                         <tbody id="reservation-rows"></tbody>
@@ -221,27 +243,12 @@
                             <select id="reservation-room-id" required></select>
                             <label for="reservation-start">Kezdés</label>
                             <input id="reservation-start" type="datetime-local" required />
-                            <label for="reservation-slots">Blokkok száma (1–6)</label>
-                            <input id="reservation-slots" type="number" min="1" max="6" value="1" />
+                            <label for="reservation-slots">Időtartam</label>
+                            <select id="reservation-slots"></select>
+                            <p id="reservation-end" class="muted"></p>
                             <label for="reservation-weeks">Ismétlődés hetekben (1–15)</label>
                             <input id="reservation-weeks" type="number" min="1" max="15" value="1" />
                             <button type="submit">Foglalás létrehozása</button>
-                        </form>
-                    </div>
-                    <div id="reservation-status-box" class="box hidden" style="margin-top: 16px">
-                        <h3>Állapot módosítása</h3>
-                        <form id="reservation-status-form">
-                            <label for="reservation-status-id">Foglalás azonosító</label>
-                            <input id="reservation-status-id" type="number" min="1" required />
-                            <label for="reservation-status">Új állapot</label>
-                            <select id="reservation-status">
-                                <option value="active">active</option>
-                                <option value="pending">pending</option>
-                                <option value="cancelled">cancelled</option>
-                                <option value="no-show">no-show</option>
-                                <option value="completed">completed</option>
-                            </select>
-                            <button type="submit">Állapot mentése</button>
                         </form>
                     </div>
                 </div>
@@ -408,10 +415,10 @@
                             <input id="new-user-password" type="password" autocomplete="new-password" required />
                             <label for="new-user-role">Szerepkör</label>
                             <select id="new-user-role">
-                                <option value="Instructor">Instructor</option>
-                                <option value="Receptionist">Receptionist</option>
-                                <option value="Director">Director</option>
-                                <option value="Admin">Admin</option>
+                                <option value="Instructor">Oktató</option>
+                                <option value="Receptionist">Portás</option>
+                                <option value="Director">Igazgató</option>
+                                <option value="Admin">Adminisztrátor</option>
                             </select>
                             <div id="new-user-pin-row" class="hidden">
                                 <label for="new-user-pin">PIN (portásnak kötelező)</label>
@@ -576,6 +583,8 @@
     </main>
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
+    <script src="js/busy-guard.js"></script>
+    <script src="js/table-filter.js"></script>
     <script src="js/classrooms.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="js/keys.js"></script>

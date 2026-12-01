@@ -18,6 +18,7 @@ function initIssues(user) {
   } else {
     formBox.parentElement.classList.remove("grid-2");
   }
+  setupTableFilter("issue-rows", Object.values(ISSUE_STATUSES));
 
   function showAlert(message, ok = false) {
     alertEl.textContent = message;
@@ -70,7 +71,8 @@ function initIssues(user) {
   }
 
   async function loadIssues() {
-    const issues = (await api("/api/issues")) || [];
+    const [issueData, names] = await Promise.all([api("/api/issues"), loadUserNames(user)]);
+    const issues = issueData || [];
     issues.sort((a, b) => b.id - a.id);
     tbody.innerHTML = "";
 
@@ -81,6 +83,7 @@ function initIssues(user) {
 
     issues.forEach((issue) => {
       const tr = document.createElement("tr");
+      tr.dataset.status = ISSUE_STATUSES[issue.status] || issue.status;
       tr.innerHTML = `
         <td>${issue.id}</td>
         <td>${escapeHtml(issue.room_id)}</td>
@@ -88,8 +91,8 @@ function initIssues(user) {
           <strong>${escapeHtml(issue.title)}</strong>
           <div class="muted">${escapeHtml(issue.description)}</div>
         </td>
-        <td>${issue.user_id ?? ""}</td>
-        <td>${formatDateTime(issue.created_at)}</td>
+        <td>${userNameCell(names, issue.user_id)}</td>
+        <td data-sort="${escapeHtml(issue.created_at)}">${formatDateTime(issue.created_at)}</td>
       `;
       const statusCell = document.createElement("td");
       statusCell.appendChild(statusSelect(issue));
@@ -122,5 +125,8 @@ function initIssues(user) {
   if (canCreate) {
     loadRooms().catch((error) => showAlert(error.message));
   }
+  document.addEventListener("data-refresh", () => {
+    loadIssues().catch((error) => showAlert(error.message));
+  });
   loadIssues().catch((error) => showAlert(error.message));
 }
