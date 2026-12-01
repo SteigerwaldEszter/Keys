@@ -17,6 +17,64 @@ function initClassrooms(user) {
     alertEl.classList.toggle("ok", ok);
   }
 
+  const toolsBox = document.getElementById("classroom-tools");
+
+  async function renderTools(selected = []) {
+    const data = await api("/api/tool/list");
+    const tools = (data.tools || []).sort((a, b) => a.name.localeCompare(b.name, "hu"));
+    const chosen = new Map(selected.map((item) => [item.id, item.quantity]));
+    toolsBox.innerHTML = "";
+    if (!tools.length) {
+      toolsBox.innerHTML = `<p class="muted">Még nincs felvett eszköz.</p>`;
+      return;
+    }
+    tools.forEach((tool) => {
+      const row = document.createElement("div");
+      row.className = "tool-row";
+      row.innerHTML = `
+        <input type="checkbox" id="classroom-tool-${tool.id}" />
+        <label for="classroom-tool-${tool.id}">${escapeHtml(tool.name)}</label>
+        <input type="number" min="1" value="1" aria-label="${escapeHtml(tool.name)} darabszám" />
+      `;
+      const [checkbox, , quantity] = row.querySelectorAll("input, label");
+      row.dataset.toolId = tool.id;
+      checkbox.checked = chosen.has(tool.id);
+      quantity.value = chosen.get(tool.id) || 1;
+      quantity.disabled = !checkbox.checked;
+      checkbox.addEventListener("change", () => {
+        quantity.disabled = !checkbox.checked;
+      });
+      toolsBox.appendChild(row);
+    });
+  }
+
+  function selectedTools() {
+    return [...toolsBox.querySelectorAll(".tool-row")].map((row) => {
+      const [checkbox, quantity] = row.querySelectorAll("input");
+      return {
+        id: Number(row.dataset.toolId),
+        quantity: checkbox.checked ? Math.max(1, Number(quantity.value) || 1) : 0,
+      };
+    });
+  }
+
+  function toolsPayload(tools) {
+    return {
+      tools_ids: tools.map((tool) => tool.id),
+      tool_quantity: tools.map((tool) => tool.quantity),
+      tool_active: tools.map(() => true),
+    };
+  }
+
+  function resetForm() {
+    form.reset();
+    modeInput.value = "create";
+    idInput.readOnly = false;
+    document.getElementById("classroom-type-id").required = true;
+    document.getElementById("classroom-submit").textContent = "Terem létrehozása";
+    renderTools().catch((error) => showAlert(error.message));
+  }
+
   function fillTypeOptions(classrooms) {
     const select = document.getElementById("classroom-type-id");
     const previous = select.value;
@@ -77,6 +135,9 @@ function initClassrooms(user) {
           document.getElementById("classroom-type-id").value = room.room_type_id ?? "";
           document.getElementById("classroom-active").checked = Boolean(room.is_active);
           document.getElementById("classroom-submit").textContent = "Terem mentése";
+          api(`/api/classroom/${encodeURIComponent(room.id)}`)
+            .then((detail) => renderTools(detail.tools || []))
+            .catch((error) => showAlert(error.message));
         });
         actions.querySelector("[data-delete]").addEventListener("click", async () => {
           if (!confirm(`Törlöd a(z) ${room.id} termet?`)) return;
@@ -104,15 +165,23 @@ function initClassrooms(user) {
     const payload = {
       capacity: Number(document.getElementById("classroom-capacity").value),
     };
+    const tools = selectedTools();
 
     try {
       if (mode === "create") {
         payload.id = roomId;
         payload.type_id = Number(document.getElementById("classroom-type-id").value);
+        payload.tool_ids = tools.filter((tool) => tool.quantity > 0).map((tool) => tool.id);
         await api("/api/classroom/create", {
           method: "POST",
           body: JSON.stringify(payload),
         });
+        if (tools.some((tool) => tool.quantity > 1)) {
+          await api(`/api/classroom/update/${encodeURIComponent(roomId)}`, {
+            method: "PUT",
+            body: JSON.stringify(toolsPayload(tools.filter((tool) => tool.quantity > 0))),
+          });
+        }
         showAlert("A terem létrejött.", true);
       } else {
         payload.is_active = document.getElementById("classroom-active").checked;
@@ -120,30 +189,25 @@ function initClassrooms(user) {
         if (typeId) {
           payload.room_type_id = Number(typeId);
         }
+        Object.assign(payload, toolsPayload(tools));
         await api(`/api/classroom/update/${encodeURIComponent(roomId)}`, {
           method: "PUT",
           body: JSON.stringify(payload),
         });
         showAlert("A terem frissítve lett.", true);
       }
-      form.reset();
-      modeInput.value = "create";
-      idInput.readOnly = false;
-      document.getElementById("classroom-type-id").required = true;
-      document.getElementById("classroom-submit").textContent = "Terem létrehozása";
+      resetForm();
       await loadClassrooms();
     } catch (error) {
       showAlert(error.message);
     }
   });
 
-  document.getElementById("classroom-reset").addEventListener("click", () => {
-    form.reset();
-    modeInput.value = "create";
-    idInput.readOnly = false;
-    document.getElementById("classroom-type-id").required = true;
-    document.getElementById("classroom-submit").textContent = "Terem létrehozása";
-  });
+  document.getElementById("classroom-reset").addEventListener("click", resetForm);
+
+  if (isAdmin) {
+    renderTools().catch((error) => showAlert(error.message));
+  }
 
   loadClassrooms().catch((error) => showAlert(error.message));
 }
