@@ -64,65 +64,28 @@ Az API-végpontok moduljai a `blueprints`, az adatbázismodellek a `models` mapp
 
 ### Előfeltételek
 
-A futtatáshoz **Git** és **Docker Desktop** szükséges. A helyi Python-parancsokhoz Python 3.11 és a `requirements.txt` csomagjai ajánlottak.
+- Git
+- Docker Desktop
 
-### 1. A projekt letöltése
+### Projekt letöltése
 
 ```bash
 git clone https://github.com/SteigerwaldEszter/Keys.git
 cd Keys
 ```
 
-### 2. A JWT-aláíráshoz használt kulcs előkészítése
-
-A backend a `backend/KulcskezeloApp/.ssh/private_key.pem` fájlból olvassa be a privát RSA-kulcsot. Ez bizalmas fájl, **nem szabad feltölteni a GitHubra**.
-
-Ha még nincs kulcsod, hozd létre a `.ssh` mappát, majd OpenSSL-lel generálj helyi fejlesztői kulcsot:
+### Alkalmazás indítása
 
 ```bash
-openssl genpkey -algorithm RSA -out backend/KulcskezeloApp/.ssh/private_key.pem -pkeyopt rsa_keygen_bits:2048
+docker compose up --build
 ```
 
-A parancs előtt a `.ssh` mappának már léteznie kell. Windows PowerShellben például:
-
-```powershell
-New-Item -ItemType Directory -Force backend/KulcskezeloApp/.ssh
-```
-
-Az OpenSSL parancsához telepített OpenSSL szükséges. Ha a csapat más kulcselőkészítési eljárást használ, azzal is megfelelő RSA privát kulcs állítható elő.
-
-### 3. A konténerek indítása
-
-```bash
-docker compose up -d --build
-```
-
-Az első indításkor a Docker letölti a szükséges képeket és felépíti a szolgáltatásokat. Az adatbázis indulása néhány másodperccel tovább tarthat.
-
-A konténerek állapotának ellenőrzése:
-
-```bash
-docker compose ps
-```
-
-### 4. Az adatbázis előkészítése
-
-A projekt tartalmaz Alembic-migrációkat. **Meglévő, már inicializált adatbázison** a migrációk állapota így ellenőrizhető:
-
-```bash
-docker compose exec backend flask db current
-docker compose exec backend flask db heads
-```
-
-A hiányzó migrációk a megfelelően előkészített adatbázison ezzel alkalmazhatók:
-
-```bash
-docker compose exec backend flask db upgrade
-```
-
-**Figyelem:** a `backend/KulcskezeloApp/__init__db.py` tesztadat-feltöltő fájl jelenlegi változata `db.drop_all()` és `db.create_all()` hívásokat tartalmaz. Futtatása **törli és újralétrehozza az adatbázistáblákat**, ezért meglévő adatok mellett nem használható biztonságos migrációként.
-
-A migrációs nyilvántartás és a már kézzel végrehajtott sémafrissítések összehangolása külön ellenőrzést igényel.
+Az indítás automatikusan elvégzi:
+- az RSA-kulcs létrehozását, ha szükséges;
+- a MySQL adatbázis elérhetőségének ellenőrzését;
+- az adatbázis-migrációkat;
+- a kezdeti adatok létrehozását;
+- a backend és frontend elindítását.
 
 ## Elérhetőségek
 
