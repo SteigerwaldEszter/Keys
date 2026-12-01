@@ -11,7 +11,7 @@ function initIssues(user) {
   const form = document.getElementById("issue-form");
   const roomSelect = document.getElementById("issue-room-id");
   const formBox = document.getElementById("issue-form-box");
-  const canCreate = hasRole(user, "Receptionist");
+  const canCreate = hasRole(user, "Receptionist") || hasRole(user, "Admin");
 
   if (canCreate) {
     formBox.classList.remove("hidden");
