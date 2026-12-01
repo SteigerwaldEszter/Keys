@@ -808,28 +808,32 @@ def seed_database():
                     "PC0",
                     elod.id,
                     "A projektor képe vibrál",
-                    "Bekapcsolás után 10 perccel a projektor képe időnként elmegy és vibrál, HDMI kábel csere szükséges lehet.",
+                    "Bekapcsolás után 10 perccel a projektor képe időnként elmegy "
+                    "és vibrál, HDMI kábel csere szükséges lehet.",
                     "open",
                 ),
                 (
                     "I1",
                     laszlo.id,
                     "Vezeték nélküli mikrofon lemerült",
-                    "Az előadótermi kézi mikrofon akkumulátora nem töltődik a dokkolóban.",
+                    "Az előadótermi kézi mikrofon akkumulátora "
+                    "nem töltődik a dokkolóban.",
                     "in_progress",
                 ),
                 (
                     "I2",
                     julia.id,
                     "3-as munkaállomás nem indul",
-                    "A terem bal hátsó sorában lévő 3-as számú számítógép bekapcsoláskor nem ad képet.",
+                    "A terem bal hátsó sorában lévő 3-as számú számítógép "
+                    "bekapcsoláskor nem ad képet.",
                     "open",
                 ),
                 (
                     "I102",
                     tamas.id,
                     "Kifogyott táblafilcek",
-                    "A fehértáblához tartozó összes fekete és kék filc kifogyott, pótlásuk szükséges.",
+                    "A fehértáblához tartozó összes fekete és kék filc "
+                    "kifogyott, pótlásuk szükséges.",
                     "resolved",
                 ),
                 (
@@ -843,7 +847,8 @@ def seed_database():
                     "I415",
                     dora.id,
                     "Projektor távirányító hiányzik",
-                    "Az óra elején nem volt a tanári asztalon a projektor távirányítója.",
+                    "Az óra elején nem volt a tanári asztalon "
+                    "a projektor távirányítója.",
                     "open",
                 ),
                 (
@@ -857,14 +862,16 @@ def seed_database():
                     "I100",
                     marton.id,
                     "Interaktív tábla kalibrációs hiba",
-                    "Az interaktív tábla érintésérzékelése el van csúszva a jobb szélen.",
+                    "Az interaktív tábla érintésérzékelése "
+                    "el van csúszva a jobb szélen.",
                     "open",
                 ),
                 (
                     "I210",
                     daniel.id,
                     "Klíma túl hangosan zúg",
-                    "A mennyezeti klímaberendezés erős zúgó hangot ad ki működés közben.",
+                    "A mennyezeti klímaberendezés erős zúgó "
+                    "hangot ad ki működés közben.",
                     "open",
                 ),
                 (
@@ -878,7 +885,8 @@ def seed_database():
                     "I105",
                     director_katalin.id,
                     "Nyomtató papírelakadás és toner csere",
-                    "Az irodai nyomtató alacsony tonerszintet jelez, valamint gyakran gyűri a papírt.",
+                    "Az irodai nyomtató alacsony tonerszintet jelez, "
+                    "valamint gyakran gyűri a papírt.",
                     "resolved",
                 ),
                 (
@@ -899,14 +907,16 @@ def seed_database():
                     "I318",
                     zoltan.id,
                     "Több gépen lejárt szoftverlicenc",
-                    "A fejlesztőkörnyezet indításakor licencmegújítási figyelmeztetés jelenik meg.",
+                    "A fejlesztőkörnyezet indításakor licencmegújítási "
+                    "figyelmeztetés jelenik meg.",
                     "open",
                 ),
                 (
                     "I002",
                     director_feri.id,
                     "Webkamera képminősége homályos",
-                    "A tárgyalóban lévő webkamera lencséje karcos vagy hibás, videóhívásban életlen a kép.",
+                    "A tárgyalóban lévő webkamera lencséje karcos vagy hibás, "
+                    "videóhívásban életlen a kép.",
                     "resolved",
                 ),
             ]
