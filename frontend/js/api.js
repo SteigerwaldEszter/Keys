@@ -25,6 +25,7 @@ const STATUS_LABELS = {
     completed: ["Lezárult", "badge-muted"],
     cancelled: ["Lemondva", "badge-warn"],
     "no-show": ["Nem jelent meg", "badge-warn"],
+    maintenance: ["Karbantartás", "badge-muted"],
   },
 };
 
