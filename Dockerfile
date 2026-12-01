@@ -1,6 +1,9 @@
+
 FROM python:3.11-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends tzdata \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tzdata \
+    openssl \
     && rm -rf /var/lib/apt/lists/*
 
 ENV TZ=Europe/Budapest
@@ -12,8 +15,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY backend/KulcskezeloApp/ .
 
+COPY backend/KulcskezeloApp/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 ENV FLASK_APP=run.py
 ENV FLASK_RUN_HOST=0.0.0.0
 
 EXPOSE 5000
-CMD ["flask", "run"]
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
