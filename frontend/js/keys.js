@@ -208,11 +208,110 @@ function initKeys(user) {
     return new Date(value).toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" });
   }
 
+  const OPEN_RESERVATION_STATUSES = ["active", "pending"];
+  const handoverAction = document.getElementById("handover-action");
+  const handoverKey = document.getElementById("handover-key-id");
+  const handoverReservation = document.getElementById("handover-reservation-id");
+  const handoverReceiver = document.getElementById("handover-receiver");
+  let handoverKeys = [];
+  let handoverReservations = [];
+
+  function userLabel(reservation) {
+    return reservation.user_name || `Felhasználó #${reservation.user_id}`;
+  }
+
+  function keyLabel(key) {
+    return `${key.name} (${key.is_master ? "mesterkulcs" : `${key.room_id} terem`})`;
+  }
+
+  function reservationLabel(reservation) {
+    return `${formatDateTime(reservation.start_time)}–${timeOf(reservation.end_time)} · ${reservation.room_id} · ${userLabel(reservation)}`;
+  }
+
+  function setOptions(select, items, emptyText) {
+    const previous = select.value;
+    select.innerHTML = "";
+    if (!items.length) {
+      select.appendChild(new Option(emptyText, ""));
+    }
+    items.forEach(([value, text]) => select.appendChild(new Option(text, value)));
+    if (items.some(([value]) => String(value) === previous)) {
+      select.value = previous;
+    }
+  }
+
+  function reservationCandidates(key, action) {
+    const now = new Date();
+    const fits = handoverReservations.filter((item) => key.is_master || item.room_id === key.room_id);
+    if (action === "handover") {
+      return fits
+        .filter((item) => OPEN_RESERVATION_STATUSES.includes(item.status))
+        .filter((item) => sameDay(new Date(item.start_time), now) && new Date(item.end_time) > now)
+        .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
+    }
+    const distance = (item) => {
+      const start = new Date(item.start_time);
+      return start <= now ? now - start : 1e13 + (start - now);
+    };
+    return fits
+      .filter((item) => !["cancelled", "no-show", "maintenance"].includes(item.status))
+      .filter((item) => new Date(item.start_time) <= now || sameDay(new Date(item.start_time), now))
+      .sort((a, b) => distance(a) - distance(b));
+  }
+
+  function selectedReservation() {
+    return handoverReservations.find((item) => String(item.id) === handoverReservation.value);
+  }
+
+  function updateReceiver() {
+    const reservation = selectedReservation();
+    handoverReceiver.textContent = reservation ? `Átvevő: ${userLabel(reservation)}` : "";
+  }
+
+  function renderHandover() {
+    const action = handoverAction.value;
+    const wanted = action === "handover" ? "available" : "handed_out";
+    const keys = handoverKeys
+      .filter((key) => key.status === wanted)
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), "hu", { numeric: true }));
+    setOptions(
+      handoverKey,
+      keys.map((key) => [key.id, keyLabel(key)]),
+      action === "handover" ? "Nincs kiadható kulcs" : "Nincs kiadott kulcs"
+    );
+    const key = keys.find((item) => String(item.id) === handoverKey.value);
+    setOptions(
+      handoverReservation,
+      (key ? reservationCandidates(key, action) : []).map((item) => [item.id, reservationLabel(item)]),
+      key ? "Nincs hozzá illő foglalás" : "Előbb válassz kulcsot"
+    );
+    updateReceiver();
+    document.getElementById("handover-pin-row").classList.toggle("hidden", action !== "handover");
+  }
+
+  handoverAction.addEventListener("change", () => {
+    resetSignatureUi();
+    renderHandover();
+  });
+  handoverKey.addEventListener("change", () => {
+    resetSignatureUi();
+    renderHandover();
+  });
+  handoverReservation.addEventListener("change", () => {
+    resetSignatureUi();
+    updateReceiver();
+  });
+
   function fillHandover(action, key, reservation) {
-    document.getElementById("handover-key-id").value = key.id;
-    document.getElementById("handover-action").value = action;
-    document.getElementById("handover-reservation-id").value = reservation.id;
-    document.getElementById("handover-receiver-id").value = reservation.user_id;
+    handoverAction.value = action;
+    renderHandover();
+    handoverKey.value = key.id;
+    renderHandover();
+    if (![...handoverReservation.options].some((option) => option.value === String(reservation.id))) {
+      handoverReservation.appendChild(new Option(reservationLabel(reservation), reservation.id));
+    }
+    handoverReservation.value = reservation.id;
+    updateReceiver();
     resetSignatureUi();
   }
 
@@ -224,6 +323,9 @@ function initKeys(user) {
 
   async function loadToday(keys) {
     const data = await api("/api/reservation/list");
+    handoverKeys = keys;
+    handoverReservations = data.reservations || [];
+    renderHandover();
     const now = new Date();
     const items = (data.reservations || [])
       .filter((item) => !["cancelled", "no-show"].includes(item.status))
@@ -256,7 +358,7 @@ function initKeys(user) {
       tr.innerHTML = `
         <td>${escapeHtml(when)}</td>
         <td>${escapeHtml(item.room_id)}</td>
-        <td>Felhasználó #${escapeHtml(item.user_id)}</td>
+        <td>${escapeHtml(userLabel(item))}</td>
         <td>${statusBadge("reservation", item.status)}</td>
         <td>${keyCell(out || free || roomKeys[0], late)}</td>
       `;
@@ -273,7 +375,7 @@ function initKeys(user) {
           handoverForm.requestSubmit();
         });
         actions.appendChild(button);
-      } else if (free && item.status !== "completed") {
+      } else if (free && OPEN_RESERVATION_STATUSES.includes(item.status) && new Date(item.end_time) > now) {
         const button = document.createElement("button");
         button.className = "btn-small";
         button.type = "button";
@@ -401,6 +503,7 @@ function initKeys(user) {
   const signaturePreview = document.getElementById("signature-preview");
   let signatureTimer = null;
   let signatureSession = null;
+  let signature = null;
 
   function stopSignaturePolling() {
     if (signatureTimer !== null) {
@@ -414,6 +517,7 @@ function initKeys(user) {
 
   function resetSignatureUi() {
     stopSignaturePolling();
+    signature = null;
     signaturePreview.removeAttribute("src");
     signaturePreviewWrap.classList.add("hidden");
   }
@@ -431,8 +535,8 @@ function initKeys(user) {
 
     const token = newSignatureToken();
     const info =
-      `Kulcs azonosító: ${document.getElementById("handover-key-id").value.trim()}` +
-      ` · Foglalás: ${document.getElementById("handover-reservation-id").value.trim()}`;
+      `Kulcs: ${handoverKey.selectedOptions[0].textContent}` +
+      ` · Foglalás: ${handoverReservation.selectedOptions[0].textContent}`;
     const url = new URL("sign.html", location.href);
     url.hash = new URLSearchParams({ t: token, i: info }).toString();
 
@@ -474,8 +578,7 @@ function initKeys(user) {
 
         if (result && result.status === "ready") {
           stopSignaturePolling();
-          document.getElementById("handover-format").value = result.format;
-          document.getElementById("handover-payload").value = result.payload;
+          signature = { format: result.format, payload: result.payload };
           signaturePreview.src = result.payload;
           signaturePreviewWrap.classList.remove("hidden");
           showAlert("Az aláírás megérkezett. Indítsd el a műveletet.", true);
@@ -495,13 +598,18 @@ function initKeys(user) {
 
   handoverForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const keyId = document.getElementById("handover-key-id").value.trim();
-    const action = document.getElementById("handover-action").value;
+    const keyId = handoverKey.value;
+    const action = handoverAction.value;
+    const reservation = selectedReservation();
+    if (!keyId || !reservation) {
+      showAlert("Válassz kulcsot és foglalást.");
+      return;
+    }
     const payload = {
-      reservation_id: Number(document.getElementById("handover-reservation-id").value),
-      receiver_id: Number(document.getElementById("handover-receiver-id").value),
-      format: document.getElementById("handover-format").value.trim() || "SIGNATURE",
-      payload: document.getElementById("handover-payload").value.trim() || "OK",
+      reservation_id: reservation.id,
+      receiver_id: reservation.user_id,
+      format: signature ? signature.format : "SIGNATURE",
+      payload: signature ? signature.payload : "OK",
     };
 
     // Kiadásnál az átvevő aláírása és a portás PIN-kódja is kötelező.
