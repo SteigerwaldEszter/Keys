@@ -162,21 +162,16 @@
                     <div id="key-handover-box" class="box hidden" style="margin-top: 16px">
                         <h3>Kiadás / visszavétel</h3>
                         <form id="key-handover-form">
-                            <label for="handover-key-id">Kulcs azonosító</label>
-                            <input id="handover-key-id" type="number" min="1" required />
                             <label for="handover-action">Művelet</label>
                             <select id="handover-action">
                                 <option value="handover">Kiadás</option>
                                 <option value="return">Visszavétel</option>
                             </select>
-                            <label for="handover-reservation-id">Foglalás azonosító</label>
-                            <input id="handover-reservation-id" type="number" min="1" required />
-                            <label for="handover-receiver-id">Átvevő felhasználó azonosító</label>
-                            <input id="handover-receiver-id" type="number" min="1" required />
-                            <label for="handover-format">Hitelesítés formátuma</label>
-                            <input id="handover-format" value="SIGNATURE" />
-                            <label for="handover-payload">Aláírás / PIN adat</label>
-                            <input id="handover-payload" value="OK" />
+                            <label for="handover-key-id">Kulcs</label>
+                            <select id="handover-key-id" required></select>
+                            <label for="handover-reservation-id">Foglalás</label>
+                            <select id="handover-reservation-id" required></select>
+                            <p id="handover-receiver" class="muted"></p>
 
                             <button id="signature-request" class="btn-secondary" type="button">
                                 Aláírás kérése QR kóddal
@@ -200,11 +195,13 @@
                     " />
                             </div>
 
-                            <label for="handover-pin">Portás PIN-kódja (kiadásnál kötelező)</label>
-                            <input id="handover-pin"
-                                   type="password"
-                                   inputmode="numeric"
-                                   autocomplete="off" />
+                            <div id="handover-pin-row">
+                                <label for="handover-pin">Portás PIN-kódja</label>
+                                <input id="handover-pin"
+                                       type="password"
+                                       inputmode="numeric"
+                                       autocomplete="off" />
+                            </div>
 
                             <button type="submit">Művelet indítása</button>
                         </form>
