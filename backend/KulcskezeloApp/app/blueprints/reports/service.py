@@ -1,4 +1,3 @@
-
 import json
 from datetime import date, datetime, time, timedelta
 
@@ -118,14 +117,10 @@ def _merge_intervals(intervals):
 
 def _interval_seconds(intervals):
 
-    return sum(
-        (end - start).total_seconds()
-        for start, end in intervals
-    )
+    return sum((end - start).total_seconds() for start, end in intervals)
 
 
 def get_room_utilization(date_from, date_to):
-
 
     if date_to < date_from:
         raise ValueError("A záró dátum nem lehet korábbi a kezdő dátumnál.")
@@ -136,12 +131,7 @@ def get_room_utilization(date_from, date_to):
     start_at = datetime.combine(date_from, time.min)
     end_at = datetime.combine(date_to + timedelta(days=1), time.min)
 
-    rooms = (
-        Classroom.query
-        .filter_by(is_active=True)
-        .order_by(Classroom.id)
-        .all()
-    )
+    rooms = Classroom.query.filter_by(is_active=True).order_by(Classroom.id).all()
 
     reservations = Reservation.query.filter(
         Reservation.start_time < end_at,
@@ -158,7 +148,6 @@ def get_room_utilization(date_from, date_to):
 
         current_day = date_from
 
-       
         while current_day <= date_to:
             work_start = datetime.combine(current_day, time(8, 0))
             work_end = datetime.combine(current_day, time(20, 0))
@@ -169,7 +158,6 @@ def get_room_utilization(date_from, date_to):
                 if reservation.room_id != room.id:
                     continue
 
-                
                 overlap_start = max(reservation.start_time, work_start)
                 overlap_end = min(reservation.end_time, work_end)
 
@@ -177,19 +165,14 @@ def get_room_utilization(date_from, date_to):
                     continue
 
                 if reservation.status == MAINTENANCE_STATUS:
-                    maintenance_intervals.append(
-                        (overlap_start, overlap_end)
-                    )
+                    maintenance_intervals.append((overlap_start, overlap_end))
 
                 elif reservation.status not in EXCLUDED_UTILIZATION_STATUSES:
-                    booked_intervals.append(
-                        (overlap_start, overlap_end)
-                    )
+                    booked_intervals.append((overlap_start, overlap_end))
                     counted_reservations.add(reservation.id)
 
             current_day += timedelta(days=1)
 
-     
         working_intervals = _merge_intervals(working_intervals)
         booked_intervals = _merge_intervals(booked_intervals)
         maintenance_intervals = _merge_intervals(maintenance_intervals)
@@ -197,19 +180,12 @@ def get_room_utilization(date_from, date_to):
         total_seconds = _interval_seconds(working_intervals)
         maintenance_seconds = _interval_seconds(maintenance_intervals)
 
-       
-        available_seconds = max(
-            0.0,
-            total_seconds - maintenance_seconds
-        )
+        available_seconds = max(0.0, total_seconds - maintenance_seconds)
 
-    
         effective_booked_seconds = 0.0
 
         for booked_start, booked_end in booked_intervals:
-            booked_duration = (
-                booked_end - booked_start
-            ).total_seconds()
+            booked_duration = (booked_end - booked_start).total_seconds()
 
             maintenance_overlap = 0.0
 
@@ -218,40 +194,33 @@ def get_room_utilization(date_from, date_to):
                 overlap_end = min(booked_end, maintenance_end)
 
                 if overlap_start < overlap_end:
-                    maintenance_overlap += (
-                        overlap_end - overlap_start
-                    ).total_seconds()
+                    maintenance_overlap += (overlap_end - overlap_start).total_seconds()
 
-            effective_booked_seconds += max(
-                0.0,
-                booked_duration - maintenance_overlap
-            )
+            effective_booked_seconds += max(0.0, booked_duration - maintenance_overlap)
 
         booked_hours = effective_booked_seconds / 3600
         maintenance_hours = maintenance_seconds / 3600
         available_hours = available_seconds / 3600
 
         utilization_percent = (
-            booked_hours / available_hours * 100
-            if available_hours > 0
-            else 0.0
+            booked_hours / available_hours * 100 if available_hours > 0 else 0.0
         )
 
-        result.append({
-            "room_id": room.id,
-            "reservation_count": len(counted_reservations),
-            "booked_hours": round(booked_hours, 2),
-            "maintenance_hours": round(maintenance_hours, 2),
-            "available_hours": round(available_hours, 2),
-            "utilization_percent": round(utilization_percent, 2),
-        })
+        result.append(
+            {
+                "room_id": room.id,
+                "reservation_count": len(counted_reservations),
+                "booked_hours": round(booked_hours, 2),
+                "maintenance_hours": round(maintenance_hours, 2),
+                "available_hours": round(available_hours, 2),
+                "utilization_percent": round(utilization_percent, 2),
+            }
+        )
 
     return {
         "date_from": date_from.isoformat(),
         "date_to": date_to.isoformat(),
-        "calendar_hours": round(
-            (date_to - date_from).days + 1
-        ) * 12,
+        "calendar_hours": round((date_to - date_from).days + 1) * 12,
         "rooms": result,
     }
 
@@ -333,10 +302,7 @@ def get_audit_logs(
 
     if date_to is not None:
         query = query.filter(
-            AuditLog.timestamp < datetime.combine(
-                date_to + timedelta(days=1),
-                time.min
-            )
+            AuditLog.timestamp < datetime.combine(date_to + timedelta(days=1), time.min)
         )
 
     query = query.order_by(AuditLog.timestamp.desc(), AuditLog.id.desc())
