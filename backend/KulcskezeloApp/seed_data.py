@@ -37,12 +37,12 @@ def seed_database():
 
             # Teremtípusok
             room_types = [
-                (1, "Lab", "Számítógépekkel felszerelt labor."),
-                (2, "Seminar Room", "Szemináriumi terem."),
-                (3, "Lecture Hall", "Előadások megtartására szolgáló terem."),
-                (4, "Office", "Iroda."),
-                (5, "Meeting Room", "Tárgyaló."),
-                (6, "Storage", "Raktár."),
+                (1, "Labor", "Számítógépekkel felszerelt labor."),
+                (2, "Szemináriumi terem", "Szemináriumi terem."),
+                (3, "Előadóterem", "Előadások megtartására szolgáló terem."),
+                (4, "Iroda", "Iroda."),
+                (5, "Tárgyaló", "Tárgyaló."),
+                (6, "Raktár", "Raktár."),
             ]
 
             for type_id, name, description in room_types:
@@ -59,20 +59,20 @@ def seed_database():
 
             # Eszközök
             tool_names = [
-                "Projector",
-                "Interactive Whiteboard",
-                "Whiteboard marker",
-                "Remote Controller",
-                "Computer",
+                "Projektor",
+                "Interaktív tábla",
+                "Táblafilc",
+                "Távirányító",
+                "Számítógép",
                 "Monitor",
-                "Keyboard",
-                "Mouse",
-                "Whiteboard",
-                "Microphone",
-                "Speaker",
-                "Printer",
-                "Webcam",
-                "Storage cabinet",
+                "Billentyűzet",
+                "Egér",
+                "Fehértábla",
+                "Mikrofon",
+                "Hangszóró",
+                "Nyomtató",
+                "Webkamera",
+                "Tárolószekrény",
             ]
 
             for name in tool_names:
@@ -81,12 +81,12 @@ def seed_database():
 
             db.session.flush()
 
-            lab = Type.query.filter_by(name="Lab").first()
-            seminar = Type.query.filter_by(name="Seminar Room").first()
-            lecture = Type.query.filter_by(name="Lecture Hall").first()
-            office = Type.query.filter_by(name="Office").first()
-            meeting = Type.query.filter_by(name="Meeting Room").first()
-            storage = Type.query.filter_by(name="Storage").first()
+            lab = Type.query.filter_by(name="Labor").first()
+            seminar = Type.query.filter_by(name="Szemináriumi terem").first()
+            lecture = Type.query.filter_by(name="Előadóterem").first()
+            office = Type.query.filter_by(name="Iroda").first()
+            meeting = Type.query.filter_by(name="Tárgyaló").first()
+            storage = Type.query.filter_by(name="Raktár").first()
 
             rooms = [
                 ("I1", 60, seminar.id),
@@ -145,20 +145,20 @@ def seed_database():
 
             db.session.flush()
 
-            projector = Tool.query.filter_by(name="Projector").first()
-            marker = Tool.query.filter_by(name="Whiteboard marker").first()
-            remote = Tool.query.filter_by(name="Remote Controller").first()
-            whiteboard = Tool.query.filter_by(name="Whiteboard").first()
-            interactive = Tool.query.filter_by(name="Interactive Whiteboard").first()
-            computer = Tool.query.filter_by(name="Computer").first()
+            projector = Tool.query.filter_by(name="Projektor").first()
+            marker = Tool.query.filter_by(name="Táblafilc").first()
+            remote = Tool.query.filter_by(name="Távirányító").first()
+            whiteboard = Tool.query.filter_by(name="Fehértábla").first()
+            interactive = Tool.query.filter_by(name="Interaktív tábla").first()
+            computer = Tool.query.filter_by(name="Számítógép").first()
             monitor = Tool.query.filter_by(name="Monitor").first()
-            keyboard = Tool.query.filter_by(name="Keyboard").first()
-            mouse = Tool.query.filter_by(name="Mouse").first()
-            mic = Tool.query.filter_by(name="Microphone").first()
-            speaker = Tool.query.filter_by(name="Speaker").first()
-            printer = Tool.query.filter_by(name="Printer").first()
-            webcam = Tool.query.filter_by(name="Webcam").first()
-            cabinet = Tool.query.filter_by(name="Storage cabinet").first()
+            keyboard = Tool.query.filter_by(name="Billentyűzet").first()
+            mouse = Tool.query.filter_by(name="Egér").first()
+            mic = Tool.query.filter_by(name="Mikrofon").first()
+            speaker = Tool.query.filter_by(name="Hangszóró").first()
+            printer = Tool.query.filter_by(name="Nyomtató").first()
+            webcam = Tool.query.filter_by(name="Webkamera").first()
+            cabinet = Tool.query.filter_by(name="Tárolószekrény").first()
 
             room_tools = [
                 ("I1", projector.id, 1),
