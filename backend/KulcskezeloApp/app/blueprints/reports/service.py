@@ -180,10 +180,16 @@ def get_missing_keys():
                 missing_keys_list.append(
                     {
                         "key_id": key.id,
+                        "key_name": key.name,
                         "room_id": key.room_id,
                         "reservation_id": reservation.id,
                         "end_time": reservation.end_time,
                         "handler_id": last_issue_log.handler_id,
+                        "handler_name": (
+                            last_issue_log.handlers.name
+                            if last_issue_log.handlers
+                            else None
+                        ),
                     }
                 )
 

@@ -5,6 +5,7 @@ from apiflask.fields import DateTime, Integer, List, Nested, String
 class ReservationSchema(Schema):
     id = Integer()
     user_id = Integer()
+    user_name = String(attribute="users.name", dump_only=True)
     room_id = String()
     start_time = DateTime()
     end_time = DateTime()

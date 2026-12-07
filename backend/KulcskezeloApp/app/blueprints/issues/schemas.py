@@ -6,6 +6,7 @@ class IssueOutSchema(Schema):
     id = Integer()
     room_id = String()
     user_id = Integer()
+    user_name = String(attribute="users.name", dump_only=True)
     title = String()
     description = String()
     status = String()
