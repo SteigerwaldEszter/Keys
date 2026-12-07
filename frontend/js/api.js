@@ -56,6 +56,11 @@ function userNameCell(names, id, knownName) {
   return name ? escapeHtml(name) : escapeHtml(id);
 }
 
+function emptyRow(columns, text, hint = "") {
+  const hintHtml = hint ? `<span class="empty-hint">${escapeHtml(hint)}</span>` : "";
+  return `<tr class="empty-row"><td colspan="${columns}">${escapeHtml(text)}${hintHtml}</td></tr>`;
+}
+
 function statusLabel(kind, value) {
   const entry = (STATUS_LABELS[kind] || {})[value];
   return entry ? entry[0] : String(value ?? "");

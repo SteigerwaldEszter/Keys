@@ -105,7 +105,11 @@ function initClassrooms(user) {
     tbody.innerHTML = "";
 
     if (!classrooms.length) {
-      tbody.innerHTML = `<tr><td colspan="5">Nincs megjeleníthető terem.</td></tr>`;
+      tbody.innerHTML = emptyRow(
+        5,
+        "Még nincs felvett terem.",
+        isAdmin ? "Új termet a „Terem felvitele / módosítása” űrlapon vehetsz fel." : ""
+      );
       return;
     }
 

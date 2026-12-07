@@ -77,7 +77,11 @@ function initIssues(user) {
     tbody.innerHTML = "";
 
     if (!issues.length) {
-      tbody.innerHTML = `<tr><td colspan="6">Nincs bejelentett hiba.</td></tr>`;
+      tbody.innerHTML = emptyRow(
+        6,
+        "Nincs bejelentett hiba.",
+        canCreate ? "Ha valami nem működik egy teremben, a „Hiba bejelentése” űrlapon jelezheted." : ""
+      );
       return;
     }
 

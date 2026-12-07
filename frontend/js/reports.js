@@ -122,7 +122,7 @@ function initReports(user) {
             trafficRows.appendChild(tr);
         });
         if (!trafficRows.children.length) {
-            trafficRows.innerHTML = '<tr><td colspan="4">Nincs kulcsmozgás ebben az időszakban.</td></tr>';
+            trafficRows.innerHTML = emptyRow(4, "Nincs kulcsmozgás ebben az időszakban.");
         }
     }
 
@@ -150,7 +150,7 @@ function initReports(user) {
             utilizationRows.appendChild(tr);
         });
         if (!utilizationRows.children.length) {
-            utilizationRows.innerHTML = '<tr><td colspan="6">Nincs aktív terem a megadott időszakhoz.</td></tr>';
+            utilizationRows.innerHTML = emptyRow(6, "Nincs aktív terem a megadott időszakhoz.");
         }
     }
 
@@ -160,7 +160,7 @@ function initReports(user) {
         tbody.innerHTML = "";
 
         if (!rows.length) {
-            tbody.innerHTML = '<tr><td colspan="5">Nincs lejárt, vissza nem hozott kulcs.</td></tr>';
+            tbody.innerHTML = emptyRow(5, "Nincs lejárt, vissza nem hozott kulcs.");
             return;
         }
 
@@ -211,7 +211,7 @@ function initReports(user) {
         auditRows.innerHTML = "";
 
         if (!rows.length) {
-            auditRows.innerHTML = '<tr><td colspan="6">Nincs a szűrésnek megfelelő naplóbejegyzés.</td></tr>';
+            auditRows.innerHTML = emptyRow(6, "Nincs a szűrésnek megfelelő naplóbejegyzés.", "Próbálj tágabb dátumot, vagy használd a „Szűrők törlése” gombot.");
             return;
         }
 

@@ -214,7 +214,11 @@ function initReservations(user) {
     tbody.innerHTML = "";
 
     if (!reservations.length) {
-      tbody.innerHTML = `<tr><td colspan="${columns}">Nincs megjeleníthető foglalás.</td></tr>`;
+      tbody.innerHTML = emptyRow(
+        columns,
+        "Még nincs foglalás.",
+        canCreate ? "Termet az „Új foglalás” űrlapon foglalhatsz." : ""
+      );
       return;
     }
 

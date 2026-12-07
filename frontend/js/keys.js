@@ -100,7 +100,7 @@ function initKeys(user) {
   function fillRows(tbody, items, emptyText, onRemove) {
     tbody.innerHTML = "";
     if (!items.length) {
-      tbody.innerHTML = `<tr><td colspan="2">${emptyText}</td></tr>`;
+      tbody.innerHTML = emptyRow(2, emptyText);
       return;
     }
     items.forEach(([value, text]) => {
@@ -341,7 +341,7 @@ function initKeys(user) {
     todayRows.innerHTML = "";
 
     if (!items.length) {
-      todayRows.innerHTML = `<tr><td colspan="6">Ma nincs foglalás.</td></tr>`;
+      todayRows.innerHTML = emptyRow(6, "Ma nincs foglalás.");
       return;
     }
 
@@ -401,7 +401,11 @@ function initKeys(user) {
     tbody.innerHTML = "";
 
     if (!keys.length) {
-      tbody.innerHTML = `<tr><td colspan="${isAdmin ? 6 : 5}">Nincs megjeleníthető kulcs.</td></tr>`;
+      tbody.innerHTML = emptyRow(
+        isAdmin ? 6 : 5,
+        "Még nincs felvett kulcs.",
+        isAdmin ? "Új kulcsot a „Kulcs felvitele / módosítása” űrlapon vehetsz fel." : ""
+      );
       return;
     }
 

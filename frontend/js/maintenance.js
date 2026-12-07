@@ -65,7 +65,7 @@ function initMaintenance(user) {
   function windowRowsHtml(windows) {
     reservationsById.clear();
     if (!windows.length) {
-      return `<tr><td colspan="5">Nincs kijelölt karbantartási idősáv.</td></tr>`;
+      return emptyRow(5, "Nincs kijelölt karbantartási idősáv.", "Újat az „Új karbantartási idősáv” űrlapon jelölhetsz ki.");
     }
 
     return windows
