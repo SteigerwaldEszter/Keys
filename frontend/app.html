@@ -551,12 +551,16 @@
                 <h3>Audit napló</h3>
                 <div class="date-range">
                     <div>
-                        <label for="audit-user-id">Felhasználó azonosító</label>
-                        <input id="audit-user-id" type="number" min="1" step="1" placeholder="Bármely felhasználó" />
+                        <label for="audit-user-id">Felhasználó</label>
+                        <select id="audit-user-id">
+                            <option value="">Bármely felhasználó</option>
+                        </select>
                     </div>
                     <div>
                         <label for="audit-action">Művelet</label>
-                        <input id="audit-action" type="text" maxlength="100" placeholder="Pl. KEY_CHECKOUT" />
+                        <select id="audit-action">
+                            <option value="">Bármely művelet</option>
+                        </select>
                     </div>
                     <div>
                         <label for="audit-date-from">Ettől a naptól</label>

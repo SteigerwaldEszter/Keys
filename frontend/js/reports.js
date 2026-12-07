@@ -1,5 +1,49 @@
 const REPORTS_BASE = "/api/reports";
 
+const AUDIT_ACTION_LABELS = {
+    LOGIN_SUCCESS: "Sikeres bejelentkezés",
+    LOGIN_FAILED: "Sikertelen bejelentkezés",
+    LOGOUT_REQUESTED: "Kijelentkezés",
+    ACCESS_DENIED: "Hozzáférés megtagadva",
+    USER_CREATED: "Felhasználó létrehozása",
+    USER_ROLES_UPDATED: "Szerepkörök módosítása",
+    USER_DEACTIVATED: "Felhasználó letiltása",
+    KEY_CREATED: "Kulcs létrehozása",
+    KEY_UPDATED: "Kulcs módosítása",
+    KEY_DELETED: "Kulcs törlése",
+    KEY_CHECKOUT: "Kulcskiadás",
+    KEY_RETURN: "Kulcs visszavétele",
+    KEY_PIN_FAILED: "Hibás PIN-kód",
+    KEY_RETURN_OVERDUE: "Késedelmes kulcsvisszahozás",
+    MASTER_KEY_CHECKOUT: "Mesterkulcs kiadása",
+    MASTER_KEY_RETURN: "Mesterkulcs visszavétele",
+    MASTER_KEY_USER_GRANTED: "Mesterkulcs-jog megadása",
+    MASTER_KEY_USER_REVOKED: "Mesterkulcs-jog visszavonása",
+    MASTER_KEY_ROOM_ASSIGNED: "Terem hozzáadása mesterkulcshoz",
+    MASTER_KEY_ROOM_REMOVED: "Terem eltávolítása mesterkulcsból",
+    MASTER_KEY_ACCESS_DENIED: "Mesterkulcs megtagadva",
+    BOOKING_CREATED: "Foglalás létrehozása",
+    BOOKING_UPDATED: "Foglalás módosítása",
+    BOOKING_CANCELLED: "Foglalás lemondása",
+    BOOKING_COMPLETED: "Foglalás lezárása",
+    BOOKING_NO_SHOW: "Nem jelent meg",
+    BOOKING_DELETED: "Foglalás törlése",
+    RESERVATION_RESCHEDULED_FOR_MAINTENANCE: "Foglalás áthelyezése karbantartás miatt",
+    CLASSROOM_CREATED: "Terem létrehozása",
+    CLASSROOM_UPDATED: "Terem módosítása",
+    CLASSROOM_DEACTIVATED: "Terem inaktiválása",
+    TOOL_CREATED: "Eszköz létrehozása",
+    TOOL_DELETED: "Eszköz törlése",
+    MAINTENANCE_CREATED: "Karbantartás rögzítése",
+    MAINTENANCE_DELETED: "Karbantartás törlése",
+    ISSUE_CREATED: "Hibajegy létrehozása",
+    ISSUE_UPDATED: "Hibajegy módosítása",
+};
+
+function auditActionLabel(action) {
+    return AUDIT_ACTION_LABELS[action] || String(action ?? "");
+}
+
 function initReports(user) {
     if (!hasRole(user, "Director")) return;
 
@@ -14,6 +58,13 @@ function initReports(user) {
     const utilizationTo = document.getElementById("utilization-to");
     const utilizationRows = document.getElementById("utilization-rows");
     const auditRows = document.getElementById("audit-rows");
+    const auditUser = document.getElementById("audit-user-id");
+    const auditAction = document.getElementById("audit-action");
+    const auditUsers = new Map();
+
+    Object.entries(AUDIT_ACTION_LABELS)
+        .sort((a, b) => a[1].localeCompare(b[1], "hu"))
+        .forEach(([value, label]) => auditAction.add(new Option(label, value)));
 
     function showAlert(message, ok = false) {
         alertEl.textContent = message;
@@ -128,8 +179,8 @@ function initReports(user) {
 
     function auditFilterParams() {
         const params = new URLSearchParams({ limit: "500" });
-        const userId = document.getElementById("audit-user-id").value.trim();
-        const action = document.getElementById("audit-action").value.trim();
+        const userId = auditUser.value;
+        const action = auditAction.value;
         const dateFrom = document.getElementById("audit-date-from").value;
         const dateTo = document.getElementById("audit-date-to").value;
         if (userId) params.set("user_id", userId);
@@ -139,8 +190,24 @@ function initReports(user) {
         return params;
     }
 
+    function renderAuditUsers() {
+        const selected = auditUser.value;
+        const users = [...auditUsers].sort((a, b) => a[1].localeCompare(b[1], "hu"));
+        auditUser.innerHTML =
+            '<option value="">Bármely felhasználó</option>' +
+            users.map(([id, name]) => `<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`).join("");
+        auditUser.value = selected;
+    }
+
     async function loadAuditLogs() {
         const rows = (await api(`${REPORTS_BASE}/audit-logs?${auditFilterParams()}`)) || [];
+        const before = auditUsers.size;
+        rows.forEach((row) => {
+            if (row.user_id !== null && row.user_id !== undefined) {
+                auditUsers.set(String(row.user_id), row.user_name || `#${row.user_id}`);
+            }
+        });
+        if (auditUsers.size !== before) renderAuditUsers();
         auditRows.innerHTML = "";
 
         if (!rows.length) {
@@ -152,8 +219,8 @@ function initReports(user) {
             const tr = document.createElement("tr");
             tr.innerHTML = `
         <td class="nowrap">${formatDateTime(row.timestamp)}</td>
-        <td>${escapeHtml(row.user_name ?? row.user_id ?? "")}</td>
-        <td><span class="badge">${escapeHtml(row.action)}</span></td>
+        <td class="nowrap">${row.user_id == null ? '<span class="muted">–</span>' : escapeHtml(row.user_name ?? row.user_id)}</td>
+        <td><span class="badge" title="${escapeHtml(row.action)}">${escapeHtml(auditActionLabel(row.action))}</span></td>
         <td>${escapeHtml(row.entity_name)} ${escapeHtml(row.entity_value)}</td>
         <td class="mono">${escapeHtml(row.old_value)}</td>
         <td class="mono">${escapeHtml(row.new_value)}</td>
@@ -204,8 +271,8 @@ function initReports(user) {
         loadAuditLogs().catch((error) => showAlert(error.message));
     });
     document.getElementById("audit-reset").addEventListener("click", () => {
-        document.getElementById("audit-user-id").value = "";
-        document.getElementById("audit-action").value = "";
+        auditUser.value = "";
+        auditAction.value = "";
         document.getElementById("audit-date-from").value = "";
         document.getElementById("audit-date-to").value = "";
         hideAlert();
