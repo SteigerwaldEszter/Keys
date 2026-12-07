@@ -6,6 +6,8 @@ function initReports(user) {
     const alertEl = document.getElementById("report-alert");
     const trafficPeriod = document.getElementById("traffic-period");
     const trafficDate = document.getElementById("traffic-date");
+    const trafficFrom = document.getElementById("traffic-from");
+    const trafficTo = document.getElementById("traffic-to");
     const trafficSummary = document.getElementById("traffic-summary");
     const trafficRows = document.getElementById("traffic-rows");
     const utilizationFrom = document.getElementById("utilization-from");
@@ -37,15 +39,21 @@ function initReports(user) {
     }
 
     async function loadTraffic() {
-        if (!trafficDate.value) {
-            throw new Error("Válassz dátumot a forgalmi kimutatáshoz.");
+        const params = new URLSearchParams({ period: trafficPeriod.value });
+        if (trafficPeriod.value === "range") {
+            if (!trafficFrom.value || !trafficTo.value) {
+                throw new Error("Add meg a forgalmi kimutatás időszakát.");
+            }
+            params.set("date_from", trafficFrom.value);
+            params.set("date_to", trafficTo.value);
+        } else {
+            if (!trafficDate.value) {
+                throw new Error("Válassz dátumot a forgalmi kimutatáshoz.");
+            }
+            params.set("date", trafficDate.value);
         }
-        const params = new URLSearchParams({
-            period: trafficPeriod.value,
-            date: trafficDate.value,
-        });
         const data = await api(`${REPORTS_BASE}/reports/traffic?${params}`);
-        const periodLabel = data.period === "week" ? "Heti" : "Napi";
+        const periodLabel = { week: "Heti", range: "Időszaki" }[data.period] || "Napi";
         trafficSummary.textContent =
             `${periodLabel} forgalom (${data.start_date} – ${data.end_date}): ` +
             `${data.issue_count} kiadás, ${data.return_count} visszavétel, ` +
@@ -171,6 +179,15 @@ function initReports(user) {
 
     const today = new Date();
     trafficDate.value = toDateInput(today);
+    trafficFrom.value = toDateInput(new Date(today.getFullYear(), today.getMonth(), 1));
+    trafficTo.value = toDateInput(today);
+
+    trafficPeriod.addEventListener("change", () => {
+        const range = trafficPeriod.value === "range";
+        document.getElementById("traffic-date-wrap").classList.toggle("hidden", range);
+        document.getElementById("traffic-from-wrap").classList.toggle("hidden", !range);
+        document.getElementById("traffic-to-wrap").classList.toggle("hidden", !range);
+    });
     utilizationFrom.value = toDateInput(new Date(today.getFullYear(), today.getMonth(), 1));
     utilizationTo.value = toDateInput(new Date(today.getFullYear(), today.getMonth() + 1, 0));
 
