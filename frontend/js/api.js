@@ -50,9 +50,9 @@ async function loadUserNames(user) {
   }
 }
 
-function userNameCell(names, id) {
+function userNameCell(names, id, knownName) {
   if (id === null || id === undefined) return "";
-  const name = names.get(id);
+  const name = knownName || names.get(id);
   return name ? escapeHtml(name) : escapeHtml(id);
 }
 

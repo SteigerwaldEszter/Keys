@@ -108,11 +108,11 @@ function initReports(user) {
         rows.forEach((row) => {
             const tr = document.createElement("tr");
             tr.innerHTML = `
-        <td>${row.key_id}</td>
+        <td>${escapeHtml(row.key_name ?? row.key_id)}</td>
         <td>${escapeHtml(row.room_id)}</td>
         <td>${row.reservation_id ?? ""}</td>
         <td>${formatDateTime(row.end_time)}</td>
-        <td>${row.handler_id ?? ""}</td>
+        <td>${escapeHtml(row.handler_name ?? row.handler_id ?? "")}</td>
       `;
             tbody.appendChild(tr);
         });
@@ -143,8 +143,8 @@ function initReports(user) {
         rows.forEach((row) => {
             const tr = document.createElement("tr");
             tr.innerHTML = `
-        <td>${formatDateTime(row.timestamp)}</td>
-        <td>${row.user_id ?? ""}</td>
+        <td class="nowrap">${formatDateTime(row.timestamp)}</td>
+        <td>${escapeHtml(row.user_name ?? row.user_id ?? "")}</td>
         <td><span class="badge">${escapeHtml(row.action)}</span></td>
         <td>${escapeHtml(row.entity_name)} ${escapeHtml(row.entity_value)}</td>
         <td class="mono">${escapeHtml(row.old_value)}</td>

@@ -233,7 +233,7 @@ function initReservations(user) {
       tr.innerHTML = `
         <td>${item.id}</td>
         <td>${item.room_id ?? ""}</td>
-        <td>${userNameCell(names, item.user_id)}</td>
+        <td>${userNameCell(names, item.user_id, item.user_name)}</td>
         <td class="nowrap" data-sort="${escapeHtml(item.start_time)}">${formatDateTime(item.start_time)}</td>
         <td class="nowrap" data-sort="${escapeHtml(item.end_time)}">${formatDateTime(item.end_time)}</td>
         <td>${canStatus ? "" : statusBadge("reservation", item.status)}</td>
