@@ -78,8 +78,7 @@ def keys_env():
         "app.blueprints.keys": ModuleType("app.blueprints.keys"),
         "app.blueprints.keys.deadlines": deadlines,
         "app.blueprints.reports": ModuleType("app.blueprints.reports"),
-        "app.blueprints.reports.service":
-        ModuleType("app.blueprints.reports.service"),
+        "app.blueprints.reports.service": ModuleType("app.blueprints.reports.service"),
         "app.extensions": ModuleType("app.extensions"),
         "app.models": ModuleType("app.models"),
         "app.models.key": ModuleType("app.models.key"),
