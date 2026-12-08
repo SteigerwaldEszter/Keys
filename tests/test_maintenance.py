@@ -79,8 +79,8 @@ def maintenance_env():
         "app": ModuleType("app"),
         "app.blueprints": ModuleType("app.blueprints"),
         "app.blueprints.reports": ModuleType("app.blueprints.reports"),
-        "app.blueprints.reports.service": ModuleType(
-            "app.blueprints.reports.service"
+        "app.blueprints.reports.service": 
+        ModuleType("app.blueprints.reports.service"
         ),
         "app.extensions": ModuleType("app.extensions"),
         "app.models": ModuleType("app.models"),

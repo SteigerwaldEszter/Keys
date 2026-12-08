@@ -70,8 +70,8 @@ def keys_env():
         "app.blueprints.keys": ModuleType("app.blueprints.keys"),
         "app.blueprints.keys.deadlines": deadlines,
         "app.blueprints.reports": ModuleType("app.blueprints.reports"),
-        "app.blueprints.reports.service": ModuleType(
-            "app.blueprints.reports.service"
+        "app.blueprints.reports.service": 
+        ModuleType("app.blueprints.reports.service"
         ),
         "app.extensions": ModuleType("app.extensions"),
         "app.models": ModuleType("app.models"),
@@ -117,10 +117,8 @@ def _valid_handler(env):
 
 
 def _selected_key(env, key):
-    (
-        env.Key.query.filter_by.return_value.with_for_update.return_value
-        .first_or_404.return_value
-    ) = key
+        env.Key.query.filter_by.return_value.with_for_update.return_value.first_or_404.return_value = key
+
 
 
 def test_successful_checkout_changes_key_status_and_logs_issue(keys_env):
@@ -156,8 +154,8 @@ def test_checkout_rejects_key_for_another_room(keys_env):
     key = SimpleNamespace(id=1, status="available", room_id="I1", is_master=False)
     _valid_handler(env)
     _selected_key(env, key)
-    env.Reservation.query.get_or_404.return_value = SimpleNamespace(
-        id=9, room_id="I2"
+    env.Reservation.query.get_or_404.return_value = SimpleNamespace(id=9,
+        room_id="I2"
     )
 
     with pytest.raises(AbortError) as error:
@@ -188,8 +186,8 @@ def test_master_key_can_be_checked_out_for_a_different_room(keys_env):
     key = SimpleNamespace(id=2, status="available", room_id="I1", is_master=True)
     _valid_handler(env)
     _selected_key(env, key)
-    env.Reservation.query.get_or_404.return_value = SimpleNamespace(
-        id=10, room_id="I2"
+    env.Reservation.query.get_or_404.return_value = SimpleNamespace(id=10,
+        room_id="I2"
     )
 
     success, _ = env.module.handover_key_action(2, 10, 12, "PIN", "1234", 3, "1234")

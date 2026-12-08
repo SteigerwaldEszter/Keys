@@ -63,8 +63,8 @@ def master_keys_env():
         "app": ModuleType("app"),
         "app.blueprints": ModuleType("app.blueprints"),
         "app.blueprints.reports": ModuleType("app.blueprints.reports"),
-        "app.blueprints.reports.service": ModuleType(
-            "app.blueprints.reports.service"
+        "app.blueprints.reports.service": 
+        ModuleType("app.blueprints.reports.service"
         ),
         "app.extensions": ModuleType("app.extensions"),
         "app.models": ModuleType("app.models"),
@@ -82,9 +82,9 @@ def master_keys_env():
     dependencies["app.extensions"].db = SimpleNamespace(session=session)
     dependencies["app.models.classroom"].Classroom = Classroom
     dependencies["app.models.key"].Key = Key
-    dependencies["app.models.master_key_permissions"].MasterKeyPermissions = (
-        MasterKeyPermissions
-    )
+    dependencies[
+        "app.models.master_key_permissions"
+    ].MasterKeyPermissions = MasterKeyPermissions
     dependencies["app.models.master_key_rooms"].MasterKeyRooms = MasterKeyRooms
     dependencies["app.models.reservation"].Reservation = Reservation
     dependencies["app.models.user"].User = User
@@ -108,10 +108,7 @@ def master_keys_env():
 
 
 def _select_key(env, key):
-    (
-        env.Key.query.filter_by.return_value.with_for_update.return_value
-        .first_or_404.return_value
-    ) = key
+    env.Key.query.filter_by.return_value.with_for_update.return_value.first_or_404.return_value = key
 
 
 def _handover_records(
@@ -125,9 +122,7 @@ def _handover_records(
     reservation = SimpleNamespace(id=11, user_id=reservation_user_id, room_id="I1")
     receiver = SimpleNamespace(id=7, is_active=receiver_active)
     permission = SimpleNamespace(key_id=4, user_id=7) if permission_exists else None
-    room_assignment = (
-        SimpleNamespace(key_id=4, room_id="I1") if assigned_room else None
-    )
+    room_assignment = SimpleNamespace(key_id=4, room_id="I1") if assigned_room else None
     lookup = {
         (env.Reservation, 11): reservation,
         (env.User, 7): receiver,

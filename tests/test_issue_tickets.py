@@ -49,8 +49,8 @@ def issues_env():
         "app": ModuleType("app"),
         "app.blueprints": ModuleType("app.blueprints"),
         "app.blueprints.reports": ModuleType("app.blueprints.reports"),
-        "app.blueprints.reports.service": ModuleType(
-            "app.blueprints.reports.service"
+        "app.blueprints.reports.service": 
+        ModuleType("app.blueprints.reports.service"
         ),
         "app.extensions": ModuleType("app.extensions"),
         "app.models": ModuleType("app.models"),
@@ -104,8 +104,8 @@ def test_issue_creation_rejects_unknown_room(issues_env):
     env.session.get.return_value = None
 
     with pytest.raises(AbortError) as error:
-        env.module.create_issue(
-            {"room_id": "NINCS", "title": "Hibás lámpa"}, user_id=4
+        env.module.create_issue({"room_id": "NINCS", "title": "Hibás lámpa"},
+            user_id=4
         )
 
     assert error.value.status_code == 404

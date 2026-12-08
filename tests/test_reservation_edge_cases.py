@@ -96,16 +96,14 @@ def reservation_env():
             "app.blueprints.maintenance.service"
         ),
         "app.blueprints.reports": ModuleType("app.blueprints.reports"),
-        "app.blueprints.reports.service": ModuleType(
-            "app.blueprints.reports.service"
+        "app.blueprints.reports.service": 
+        ModuleType("app.blueprints.reports.service"
         ),
         "app.extensions": ModuleType("app.extensions"),
         "app.models": ModuleType("app.models"),
         "app.models.reservation": ModuleType("app.models.reservation"),
     }
-    dependencies["app.blueprints.maintenance.service"].MaintenanceService = (
-        maintenance
-    )
+    dependencies["app.blueprints.maintenance.service"].MaintenanceService = maintenance
     dependencies["app.blueprints.maintenance.service"].BLOCKING_RESERVATION_STATUSES = (
         "pending",
         "active",
