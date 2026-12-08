@@ -108,7 +108,8 @@ def master_keys_env():
 
 
 def _select_key(env, key):
-    env.Key.query.filter_by.return_value.with_for_update.return_value.first_or_404.return_value = key
+    query = env.Key.query.filter_by.return_value.with_for_update.return_value
+    query.first_or_404.return_value = key
 
 
 def _handover_records(

@@ -117,7 +117,8 @@ def _valid_handler(env):
 
 
 def _selected_key(env, key):
-        env.Key.query.filter_by.return_value.with_for_update.return_value.first_or_404.return_value = key
+    query = env.Key.query.filter_by.return_value.with_for_update.return_value
+    query.first_or_404.return_value = key
 
 
 
