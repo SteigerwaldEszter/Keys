@@ -284,9 +284,7 @@ def test_interval_merge_combines_overlapping_and_adjacent_intervals(reports_env)
 
     merged = env.module._merge_intervals(intervals)
 
-    assert merged == [
-        (datetime(2026, 12, 1, 9), datetime(2026, 12, 1, 12))
-    ]
+    assert merged == [(datetime(2026, 12, 1, 9), datetime(2026, 12, 1, 12))]
     assert env.module._interval_seconds(merged) == 3 * 60 * 60
 
 

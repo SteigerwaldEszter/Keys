@@ -19,7 +19,6 @@ SOURCE = (
 
 
 class AbortError(Exception):
-
     def __init__(self, status_code, message=None):
         super().__init__(message)
         self.status_code = status_code
@@ -31,7 +30,6 @@ def _abort(status_code, message=None):
 
 
 class QueryColumn:
-
     def desc(self):
         return self
 
@@ -80,9 +78,8 @@ def keys_env():
         "app.blueprints.keys": ModuleType("app.blueprints.keys"),
         "app.blueprints.keys.deadlines": deadlines,
         "app.blueprints.reports": ModuleType("app.blueprints.reports"),
-        "app.blueprints.reports.service": ModuleType(
-            "app.blueprints.reports.service"
-        ),
+        "app.blueprints.reports.service":
+        ModuleType("app.blueprints.reports.service"),
         "app.extensions": ModuleType("app.extensions"),
         "app.models": ModuleType("app.models"),
         "app.models.key": ModuleType("app.models.key"),
@@ -204,9 +201,7 @@ def test_master_key_can_be_checked_out_for_a_different_room(keys_env):
         room_id="I2",
     )
 
-    success, _ = env.module.handover_key_action(
-        2, 10, 12, "PIN", "1234", 3, "1234"
-    )
+    success, _ = env.module.handover_key_action(2, 10, 12, "PIN", "1234", 3, "1234")
 
     assert success is True
     assert key.status == "handed_out"

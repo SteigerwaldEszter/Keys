@@ -96,9 +96,7 @@ def reservation_env():
             "app.blueprints.maintenance.service"
         ),
         "app.blueprints.reports": ModuleType("app.blueprints.reports"),
-        "app.blueprints.reports.service": 
-        ModuleType("app.blueprints.reports.service"
-        ),
+        "app.blueprints.reports.service": ModuleType("app.blueprints.reports.service"),
         "app.extensions": ModuleType("app.extensions"),
         "app.models": ModuleType("app.models"),
         "app.models.reservation": ModuleType("app.models.reservation"),
