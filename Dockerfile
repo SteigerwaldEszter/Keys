@@ -17,6 +17,8 @@ COPY backend/KulcskezeloApp/ .
 
 COPY backend/KulcskezeloApp/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
+RUN sed -i '1s/^\xEF\xBB\xBF//; s/\r$//' /usr/local/bin/docker-entrypoint.sh
+
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
 ENV FLASK_APP=run.py
