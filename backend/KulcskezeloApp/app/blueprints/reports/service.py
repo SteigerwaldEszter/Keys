@@ -35,7 +35,9 @@ def get_usage_statistics():
     }
 
 
-def get_traffic_statistics(period="day", target_date=None, date_from=None, date_to=None):
+def get_traffic_statistics(
+    period="day", target_date=None, date_from=None, date_to=None
+):
 
     if period not in {"day", "week", "range"}:
         raise ValueError("A period értéke csak 'day', 'week' vagy 'range' lehet.")
