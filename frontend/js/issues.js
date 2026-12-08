@@ -77,7 +77,11 @@ function initIssues(user) {
     tbody.innerHTML = "";
 
     if (!issues.length) {
-      tbody.innerHTML = `<tr><td colspan="6">Nincs bejelentett hiba.</td></tr>`;
+      tbody.innerHTML = emptyRow(
+        6,
+        "Nincs bejelentett hiba.",
+        canCreate ? "Ha valami nem működik egy teremben, a „Hiba bejelentése” űrlapon jelezheted." : ""
+      );
       return;
     }
 
@@ -91,7 +95,7 @@ function initIssues(user) {
           <strong>${escapeHtml(issue.title)}</strong>
           <div class="muted">${escapeHtml(issue.description)}</div>
         </td>
-        <td>${userNameCell(names, issue.user_id)}</td>
+        <td>${userNameCell(names, issue.user_id, issue.user_name)}</td>
         <td data-sort="${escapeHtml(issue.created_at)}">${formatDateTime(issue.created_at)}</td>
       `;
       const statusCell = document.createElement("td");

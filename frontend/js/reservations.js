@@ -214,7 +214,11 @@ function initReservations(user) {
     tbody.innerHTML = "";
 
     if (!reservations.length) {
-      tbody.innerHTML = `<tr><td colspan="${columns}">Nincs megjeleníthető foglalás.</td></tr>`;
+      tbody.innerHTML = emptyRow(
+        columns,
+        "Még nincs foglalás.",
+        canCreate ? "Termet az „Új foglalás” űrlapon foglalhatsz." : ""
+      );
       return;
     }
 
@@ -233,7 +237,7 @@ function initReservations(user) {
       tr.innerHTML = `
         <td>${item.id}</td>
         <td>${item.room_id ?? ""}</td>
-        <td>${userNameCell(names, item.user_id)}</td>
+        <td>${userNameCell(names, item.user_id, item.user_name)}</td>
         <td class="nowrap" data-sort="${escapeHtml(item.start_time)}">${formatDateTime(item.start_time)}</td>
         <td class="nowrap" data-sort="${escapeHtml(item.end_time)}">${formatDateTime(item.end_time)}</td>
         <td>${canStatus ? "" : statusBadge("reservation", item.status)}</td>

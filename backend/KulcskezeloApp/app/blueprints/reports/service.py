@@ -35,18 +35,30 @@ def get_usage_statistics():
     }
 
 
-def get_traffic_statistics(period="day", target_date=None):
+def get_traffic_statistics(
+    period="day", target_date=None, date_from=None, date_to=None
+):
 
-    if period not in {"day", "week"}:
-        raise ValueError("A period értéke csak 'day' vagy 'week' lehet.")
+    if period not in {"day", "week", "range"}:
+        raise ValueError("A period értéke csak 'day', 'week' vagy 'range' lehet.")
 
-    target_date = target_date or date.today()
-    start_date = (
-        target_date
-        if period == "day"
-        else target_date - timedelta(days=target_date.weekday())
-    )
-    day_count = 1 if period == "day" else 7
+    if period == "range":
+        if date_from is None or date_to is None:
+            raise ValueError("Időszaknál a kezdő és a záró dátum megadása kötelező.")
+        if date_to < date_from:
+            raise ValueError("A záró dátum nem lehet korábbi a kezdő dátumnál.")
+        if (date_to - date_from).days > 365:
+            raise ValueError("Az időszak legfeljebb egy év lehet.")
+        start_date = date_from
+        day_count = (date_to - date_from).days + 1
+    else:
+        target_date = target_date or date.today()
+        start_date = (
+            target_date
+            if period == "day"
+            else target_date - timedelta(days=target_date.weekday())
+        )
+        day_count = 1 if period == "day" else 7
     end_date_exclusive = start_date + timedelta(days=day_count)
     start_at = datetime.combine(start_date, time.min)
     end_at = datetime.combine(end_date_exclusive, time.min)
@@ -244,10 +256,16 @@ def get_missing_keys():
                 missing_keys_list.append(
                     {
                         "key_id": key.id,
+                        "key_name": key.name,
                         "room_id": key.room_id,
                         "reservation_id": reservation.id,
                         "end_time": reservation.end_time,
                         "handler_id": last_issue_log.handler_id,
+                        "handler_name": (
+                            last_issue_log.handlers.name
+                            if last_issue_log.handlers
+                            else None
+                        ),
                     }
                 )
 

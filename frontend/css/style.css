@@ -89,6 +89,25 @@ button:disabled {
   cursor: wait;
 }
 
+button.is-busy::after {
+  content: "";
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 8px;
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: busy-spin 0.7s linear infinite;
+}
+
+@keyframes busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .btn-secondary {
   background: transparent;
   color: var(--accent);
@@ -350,6 +369,18 @@ textarea {
 
 td.nowrap {
   white-space: nowrap;
+}
+
+.empty-row td {
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9em;
 }
 
 .muted {

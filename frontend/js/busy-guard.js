@@ -8,6 +8,8 @@
       elements.forEach((element) => {
         if (element.disabled) return;
         element.disabled = true;
+        if (element.tagName === "BUTTON") element.classList.add("is-busy");
+        element.setAttribute("aria-busy", "true");
         busy.add(element);
       });
     }, 0);
@@ -53,6 +55,8 @@
   document.addEventListener("api-writes-done", () => {
     busy.forEach((element) => {
       element.disabled = false;
+      element.classList.remove("is-busy");
+      element.removeAttribute("aria-busy");
     });
     busy.clear();
     busyForms.clear();

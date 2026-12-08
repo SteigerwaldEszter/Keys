@@ -460,18 +460,27 @@
             </div>
 
             <div class="box table-wrap section">
-                <h3>Napi és heti kulcsforgalom</h3>
+                <h3>Kulcsforgalom</h3>
                 <div class="date-range">
                     <div>
                         <label for="traffic-period">Kimutatás típusa</label>
                         <select id="traffic-period">
                             <option value="day">Napi</option>
                             <option value="week">Heti</option>
+                            <option value="range">Időszak (-tól -ig)</option>
                         </select>
                     </div>
-                    <div>
+                    <div id="traffic-date-wrap">
                         <label for="traffic-date">Nap / hét dátuma</label>
                         <input id="traffic-date" type="date" />
+                    </div>
+                    <div id="traffic-from-wrap" class="hidden">
+                        <label for="traffic-from">Kezdete</label>
+                        <input id="traffic-from" type="date" />
+                    </div>
+                    <div id="traffic-to-wrap" class="hidden">
+                        <label for="traffic-to">Vége</label>
+                        <input id="traffic-to" type="date" />
                     </div>
                     <div>
                         <button id="traffic-apply" type="button">Kimutatás megjelenítése</button>
@@ -542,12 +551,16 @@
                 <h3>Audit napló</h3>
                 <div class="date-range">
                     <div>
-                        <label for="audit-user-id">Felhasználó azonosító</label>
-                        <input id="audit-user-id" type="number" min="1" step="1" placeholder="Bármely felhasználó" />
+                        <label for="audit-user-id">Felhasználó</label>
+                        <select id="audit-user-id">
+                            <option value="">Bármely felhasználó</option>
+                        </select>
                     </div>
                     <div>
                         <label for="audit-action">Művelet</label>
-                        <input id="audit-action" type="text" maxlength="100" placeholder="Pl. KEY_CHECKOUT" />
+                        <select id="audit-action">
+                            <option value="">Bármely művelet</option>
+                        </select>
                     </div>
                     <div>
                         <label for="audit-date-from">Ettől a naptól</label>

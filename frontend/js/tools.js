@@ -21,7 +21,11 @@ function initTools(user) {
     tbody.innerHTML = "";
 
     if (!tools.length) {
-      tbody.innerHTML = `<tr><td colspan="3">Nincs megjeleníthető eszköz.</td></tr>`;
+      tbody.innerHTML = emptyRow(
+        3,
+        "Még nincs felvett eszköz.",
+        isAdmin ? "Új eszközt az „Új eszköz” űrlapon vehetsz fel." : ""
+      );
       return;
     }
 

@@ -44,10 +44,20 @@ def usage_report():
 @role_required("Director")
 def traffic_report():
     period = request.args.get("period", "day").strip().lower()
-    if period not in {"day", "week"}:
-        raise HTTPError(400, message="A period értéke 'day' vagy 'week' lehet.")
+    if period not in {"day", "week", "range"}:
+        raise HTTPError(
+            400, message="A period értéke 'day', 'week' vagy 'range' lehet."
+        )
     target_date = _query_date("date") or date.today()
-    return get_traffic_statistics(period=period, target_date=target_date)
+    try:
+        return get_traffic_statistics(
+            period=period,
+            target_date=target_date,
+            date_from=_query_date("date_from"),
+            date_to=_query_date("date_to"),
+        )
+    except ValueError as error:
+        raise HTTPError(400, message=str(error)) from None
 
 
 @bp.get("/reports/utilization")

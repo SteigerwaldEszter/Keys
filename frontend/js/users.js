@@ -54,7 +54,7 @@ function initUsers(user) {
     tbody.innerHTML = "";
 
     if (!users.length) {
-      tbody.innerHTML = `<tr><td colspan="4">Nincs felhasználó.</td></tr>`;
+      tbody.innerHTML = emptyRow(4, "Nincs felhasználó.");
       return;
     }
 
