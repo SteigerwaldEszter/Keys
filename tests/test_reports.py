@@ -1,5 +1,3 @@
-"""Unit tests for room-utilization calculations and report date validation."""
-
 from datetime import date, datetime
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path

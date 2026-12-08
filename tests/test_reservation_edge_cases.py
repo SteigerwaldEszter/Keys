@@ -1,5 +1,3 @@
-"""Boundary and atomicity tests for reservation creation."""
-
 from datetime import datetime, timedelta
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -7,6 +5,7 @@ from sys import modules
 from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
 
 SOURCE = (
     Path(__file__).resolve().parents[1]

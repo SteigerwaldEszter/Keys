@@ -1,5 +1,3 @@
-"""Unit tests for master-key authorization and assigned-room restrictions."""
-
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from sys import modules

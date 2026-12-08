@@ -1,5 +1,3 @@
-"""Unit tests for physical key checkout and return operations."""
-
 from datetime import datetime, timedelta
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path

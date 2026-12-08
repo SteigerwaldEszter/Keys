@@ -1,5 +1,3 @@
-"""Unit tests for issue-ticket creation and status changes."""
-
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from sys import modules
